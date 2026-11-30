@@ -1,0 +1,9 @@
+displayName: 王利威
+title: Gameplay Designer
+description: 关注战斗策划与系统策划。作品集收录游戏机制分析与战斗设计研究。
+careerDirection: 战斗策划 / 系统策划
+projectLinks:
+  - label: VALORANT 战斗设计研究
+    url: /research/valorant/combat-design/
+    kind: research
+status: published
