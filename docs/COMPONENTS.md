@@ -17,13 +17,13 @@
 
 | 组件 | 数据来源 | 输出、状态、约束 | 需求 |
 |---|---|---|---|
-| ArchiveList / ArchiveRow | 已发布 Project/Game，稳定排序 | 桌面左图右文；无图统一明确空封面；真实详情链接；移动纵排；空列表说明，无假条目 | LIST-01,RECORD-02,RECORD-03 |
+| ArchiveList / ArchiveRow | 已发布 Project/Game，稳定排序 | 紧凑单列，真实封面用左侧缩略图，无图时整行文字。全行链接到详情，移动端缩小缩略图，空列表显示说明 | LIST-01,RECORD-02,RECORD-03 |
 | ArchiveDetail | 父档案、已发布子文档、有效媒体 | 概览、元信息、可选真实演示、分组索引；长文另页；无内容模块隐藏 | RECORD-01,RECORD-03,MEDIA-02 |
 | DocumentIndex | 按 type 分组的 Document | 标题、摘要、顺序与实际链接；不显示草稿 | RECORD-01,RECORD-03,CONTENT-03 |
 | DocumentLayout | Document/Knowledge、同级对象、标题树 | 左导航、中正文、右目录；桌面侧栏固定，窄屏先收右栏再收左栏；无标题则不生成 TOC | DOC-01,DOC-02,VIS-02 |
 | MarkdownBody | 校验后 Markdown | GFM、代码、公式、Mermaid、图片、视频/下载链接；安全协议与 URL base；宽内容局部滚动；不得执行任意脚本 | DOC-03,DOC-04,LINK-01,SEC-01 |
 | TableOfContents | 正文标题与锚点 | 真实标题锚点；定位不被固定导航挡住；当前项可辨；移动展开/收起 | DOC-02,VIS-02 |
-| KnowledgeIndex | 四分类、已发布词条 | 默认 Combat Design，分类状态可通过 URL 访问、刷新、返回；右侧词条列表；不生成反向引用 | KNOW-01 |
+| KnowledgeIndex | 四分类、已发布词条 | 默认 Combat Design，分类状态可通过 URL 访问、刷新、返回。词条紧凑单列展示，中英文名可并排，详情使用普通链接 | KNOW-01 |
 | AboutPage | Profile 和游戏经历、已发布链接 | 单页履历分区、真实信息、无虚构能力评分；缺失可选文件/联系信息隐藏 | ABOUT-01,TRUTH-01 |
 | Media | 已公开素材、来源与 alt、有效链接 | 不拉伸；非首屏懒加载；播放/下载按用户动作触发；失败提供合理说明或链接 | MEDIA-01,MEDIA-02,PERF-02 |
 

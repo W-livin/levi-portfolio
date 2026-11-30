@@ -228,3 +228,5 @@
   .site-content { padding-block: 0.75rem 2rem; }
   .site-main { padding-block-start: 1.25rem; }
 }
+
+.site-main--index { padding-block-start: 1rem; }

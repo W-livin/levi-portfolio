@@ -54,12 +54,18 @@ export async function verifyArchives(readHtml, base) {
     [researchIndex, gameRoute, visibleMediaRoute, '接收输入、判断条件与执行动作的示意图'],
   ]) {
     contains(index, ['class="archive-list"', `src="${base}${asset.slice(1)}"`, `alt="${alt}"`], 'Archive index');
+    assert.match(index, /<h1 id="archive-index-title" class="visually-hidden">/u);
+    assert.doesNotMatch(index, /archive-index__summary|archive-cover--empty|暂无封面/u);
     const rows = [...index.matchAll(/<a\b[^>]*\bclass="archive-row"[^>]*>/gu)].map((row) => row[0]);
     assert.equal(rows.filter((row) => row.includes(href(base, path))).length, 1,
       `Each archive row must be one link to ${path}`);
   }
 
-  contains(projectIndex, ['archive-cover--empty', '暂无封面', 'Local fixture tool', '原型阶段'], 'Projects index');
+  const textOnlyRow = [...projectIndex.matchAll(/<a\b[^>]*\bclass="archive-row"[^>]*>[\s\S]*?<\/a>/gu)]
+    .map(([row]) => row).find((row) => row.includes(href(base, '/projects/order-beta/')));
+  assert.ok(textOnlyRow, 'A project without a cover remains a linked row');
+  assert.doesNotMatch(textOnlyRow, /<img\b/u);
+  contains(projectIndex, ['Local fixture tool', '原型阶段'], 'Projects index');
   contains(researchIndex, ['战斗拆解', '系统拆解'], 'Research index');
   inOrder(projectIndex, ['order-alpha', 'order-beta', 'order-last'].map((slug) => href(base, `/projects/${slug}/`)),
     'Projects order then slug');
@@ -122,6 +128,8 @@ export async function verifyKnowledgeAndAbout(readHtml, base) {
   const entries = [];
   for (const [i, html] of indexes.entries()) {
     const current = slugs[Math.max(0, i - 1)];
+    assert.match(html, /<h1 class="visually-hidden" lang="en">Knowledge<\/h1>/u);
+    assert.doesNotMatch(html, /class="knowledge-heading"/u);
     const nav = html.match(/<nav aria-label="知识分类"[^>]*>([\s\S]*?)<\/nav>/u)?.[1];
     assert.ok(nav);
     inOrder(nav, slugs.map((slug) => href(base, parent(slug))), 'Category navigation');

@@ -12,10 +12,7 @@ interface Props {
 const { category, entries } = Astro.props;
 const base = import.meta.env.BASE_URL;
 ---
-<header class="knowledge-heading">
-  <h1 lang="en">Knowledge</h1>
-  <p>概念、机制、设计方法与技术理解</p>
-</header>
+<h1 class="visually-hidden" lang="en">Knowledge</h1>
 <div class="knowledge-index">
   <nav aria-label="知识分类" class="knowledge-categories">
     {categories.map((item) => (
@@ -33,8 +30,10 @@ const base = import.meta.env.BASE_URL;
           <li>
             <a href={withBase(path, base)}>
               <span class="knowledge-entry__text">
-                <strong>{title}</strong>
-                {englishTitle && englishTitle !== title && <span lang="en">{englishTitle}</span>}
+                <span class="knowledge-entry__heading">
+                  <strong>{title}</strong>
+                  {englishTitle && englishTitle !== title && <span class="knowledge-entry__english-title" lang="en">{englishTitle}</span>}
+                </span>
                 {description && <span class="knowledge-entry__summary">{description}</span>}
               </span>
               <span aria-hidden="true">↗</span>

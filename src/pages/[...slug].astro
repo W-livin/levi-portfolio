@@ -142,7 +142,7 @@ const base = import.meta.env.BASE_URL;
 <Base title={pageTitle} description={pageDescription} {section} {breadcrumbs} {footerLinks} {searchAvailable}>
   <main
     id={reader ? undefined : 'main-content'}
-    class="site-main"
+    class:list={['site-main', { 'site-main--index': archiveIndex || knowledgeIndex }]}
     tabindex={reader ? undefined : -1}
     data-pagefind-body={entry ? '' : undefined}
     data-pagefind-ignore={entry ? undefined : ''}
@@ -152,8 +152,7 @@ const base = import.meta.env.BASE_URL;
     {knowledgeIndex && <KnowledgeIndex {...knowledgeIndex} />}
     {archiveIndex && (
       <section class="archive-index" aria-labelledby="archive-index-title">
-        <h1 id="archive-index-title">{pageTitle}</h1>
-        {pageDescription && <p class="archive-index__summary">{pageDescription}</p>}
+        <h1 id="archive-index-title" class="visually-hidden">{pageTitle}</h1>
         <ArchiveList records={archiveIndex.records} section={archiveIndex.section} />
       </section>
     )}

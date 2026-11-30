@@ -1,4 +1,3 @@
-.archive-index__summary,
 .archive-list-empty {
   margin-block: 0.5rem 0;
   color: var(--muted);
@@ -12,22 +11,23 @@
   list-style: none;
 }
 
-.archive-list {
-  margin-block-start: 1.75rem;
-}
-
 .archive-list > li {
   border-block-start: 1px solid var(--border);
 }
 
 .archive-row {
+  --archive-thumbnail-width: clamp(6rem, 11vw, 10rem);
   display: grid;
-  grid-template-columns: minmax(0, 36%) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  gap: clamp(1.5rem, 3vw, 2.5rem);
-  padding-block: 1.25rem;
+  gap: 0.75rem;
+  padding: 0.625rem 0.5rem;
   color: var(--text);
   text-decoration: none;
+}
+
+.archive-row:has(> .archive-cover) {
+  grid-template-columns: var(--archive-thumbnail-width) minmax(0, 1fr);
 }
 
 .archive-row:hover,
@@ -52,43 +52,37 @@
   background: var(--surface);
 }
 
-.archive-cover--empty {
-  display: grid;
-  place-items: center;
-  padding: 1rem;
-  border: 1px solid var(--border);
-  color: var(--muted);
-  font-size: 0.875rem;
-  text-align: center;
-}
-
 .archive-row__title {
-  margin-block: 0.35rem 0;
-  font-size: clamp(1.5rem, 2.25vw, 2.25rem);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.125rem 0.5rem;
+  margin: 0;
+  color: var(--accent);
+  font-size: clamp(1.125rem, 1.5vw, 1.375rem);
 }
 
 .archive-row__meta,
-.archive-row__summary,
+.archive-row__summary {
+  margin-block: 0.25rem 0;
+  line-height: 1.45;
+}
+
 .archive-overview__meta,
 .archive-overview__summary {
   margin-block: 0.38rem 0;
 }
 
 .archive-row__meta,
+.archive-row__english-title,
 .archive-overview__meta {
   color: var(--muted);
   font-size: 0.875rem;
 }
 
-.archive-row__action {
-  display: inline-block;
-  margin-block-start: 1rem;
-  color: var(--accent);
-  font-weight: 700;
-}
+.archive-row__english-title { font-weight: 400; }
 
-.archive-row:hover .archive-row__action,
-.archive-row:focus-visible .archive-row__action,
+.archive-row:is(:hover, :focus-visible) .archive-row__title > :first-child,
 .document-entry:hover strong,
 .document-entry:focus-visible strong {
   text-decoration: underline;
@@ -183,17 +177,16 @@
 }
 
 @media (max-width: 47.99rem) {
-  .archive-row,
   .archive-overview--split {
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
   }
 
-  .archive-list {
-    margin-block-start: 1.25rem;
+  .archive-row {
+    --archive-thumbnail-width: clamp(4.5rem, 20vw, 5.5rem);
+    align-items: start;
   }
 
-  .archive-row,
   .document-group {
     padding-block: 0.9rem;
   }

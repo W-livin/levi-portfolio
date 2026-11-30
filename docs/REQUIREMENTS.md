@@ -19,12 +19,12 @@
 | HOME-04 | P0 | S3 | 同会话回主页不重复开场；直达内页或刷新内页不强制播放。 | DESIGN §4.1 | H04 | IMPLEMENTED | PASS | Edge 验证同会话从 Research 返回首页及刷新不重播，直接进入并刷新研究文档均不触发开场。 |
 | NAV-01 | P0 | S2 | 内页共享可操作顶部四栏目、Logo、真实面包屑和简洁页脚；当前项和焦点可辨。 | DESIGN §5 | H05 | IMPLEMENTED | PASS | 两种 base 核对共享链接、面包屑和页脚。Edge 实测面包屑当前项、Logo 回主菜单、跳到正文、320px 栏目折叠菜单及 Esc 焦点恢复。像素 Logo 更新后，已在线上复测同源字体及 320px 触屏返回。 |
 | THEME-01 | P0 | S2 | 内页默认深色，浅色切换跨页/刷新持久；首页固定深色；避免闪白。 | DESIGN §2 | H06,D04 | IMPLEMENTED | PASS | Edge 实测默认深色、键盘切浅色、跨页与刷新保持，记录初次内容绘制时浅色已生效。首页固定深色。文档双主题见 DOC-04；Node 测试覆盖历史页面恢复与存储不可用。 |
-| LIST-01 | P0 | S4 | Projects 与 Research 共享横向图文列表，移动端重排，非默认封面网格。 | DESIGN §5.1 | P01 | IMPLEMENTED | PASS | Edge 对照两个列表原型，实测 1440px 封面占 36%、16:9 裁切、390px 图在文字上方，整行可键盘打开并显示焦点。 |
+| LIST-01 | P0 | S4 | Projects 与 Research 共用紧凑单列图文列表，移动端自适应。 | DESIGN §5.1 | P01 | IMPLEMENTED | PASS | 按用户反馈去除可见的索引介绍及空封面，真实封面使用 16:9 缩略图。Edge 样稿在 1440、1024、390、320px 确认横向图文、文字换行、整行链接及键盘焦点。1440px 下有封面样稿约高 109px，VALORANT 行从线上旧版约 306px 降至本地新版约 98px。 |
 | LIST-02 | P1 | S4 | 按品类和设计方向筛选（确实有需求时）；不改变按档案组织的原则。 | PRODUCT §4 | P09 | NOT_STARTED | NOT_RUN | — |
 | RECORD-01 | P0 | S4 | 档案展示概览、真实元信息与分类文档索引；长文独立，缺失可选模块隐藏。 | DESIGN §5.2 | P02 | IMPLEMENTED | PASS | 两种 base 的隔离样稿验证元信息、可选模块与独立长文。Edge 对照两类档案原型，打开分组文档，核对缺项档案隐藏封面、文档、演示和链接。 |
 | RECORD-02 | P0 | S4 | 新增本地项目、游戏及所属文档自动生成路由、列表与索引，不修改模板。 | CONTENT §2–3 | P03,C01 | IMPLEMENTED | PASS | 从内容模板新增隔离的 Markdown/YAML，自动生成项目、游戏和子文档，HTTP 预览成功。修改显示标题及 order 后原链接仍有效、列表与索引随构建更新。 |
 | RECORD-03 | P0 | S4 | 手动 order 优先、相同权重稳定排序；文档按类型分组；发布状态和项目进度分离。 | CONTENT §3 | P04 | IMPLEMENTED | PASS | `npm run verify:s1` 核对两种 base 下档案与组内 order、同权 slug 排序、两种文档类型分组及独立的项目进度。 |
-| KNOW-01 | P0 | S6 | 知识库四一级分类、独立词条、普通超链接，无反向引用；默认 Combat Design，分类状态可刷新和返回。 | DESIGN §5.4 | P05 | IMPLEMENTED | PASS | 两种 base 核对四分类路由、空状态和项目/研究正文的知识链接。Edge 在桌面和 390px 实测默认类、刷新/返回、空类提示和独立词条，外观与原型对照。 |
+| KNOW-01 | P0 | S6 | 知识库四一级分类、独立词条、普通超链接，无反向引用；默认 Combat Design，分类状态可刷新和返回。 | DESIGN §5.4 | P05 | IMPLEMENTED | PASS | 两种 base 核对四分类路由、空状态和项目/研究正文的知识链接。切换为紧凑索引后，Edge 在 1440、1024、390、320px 验证分类状态、刷新/返回、词条跳转、中英文名称排版和窄屏换行。 |
 | ABOUT-01 | P0 | S6 | 数据驱动单页履历，教育、技能、游戏经历、自评、职业规划、真实简历及联系入口；缺项隐藏。 | DESIGN §5.5 | P06 | IMPLEMENTED | PASS | 首批 About 使用本人确认的姓名与方向，链接到真实研究。Edge 在 390/1440px 核对显示、同源链接和缺项隐藏。六区段、联系锚点和 PDF 下载的组件验收使用隔离样稿。 |
 | TRUTH-01 | P0 | S8 | 只使用本人确认的真实作品、履历和研究；计划、推断、实测及占位性质明确。 | CONTENT §5 | P07 | IMPLEMENTED | PASS | 首批正式内容采用本人提供并确认可公开的代表研究与 About 信息。核对正文仅有获准的回合规则表格修正。未提供正式项目和词条的栏目使用空状态，模板留在 Git 忽略目录。 |
 | MEDIA-01 | P0 | S5,S8 | 图片和外链来源、许可、alt、真实可达性与协议有效；无未授权资源和伪造实机。 | CONTENT §3.6,§7 | P08,D03 | IMPLEMENTED | PASS | 首篇研究的六条 HTTPS 引用已核对，Wiki 在 Edge 打开为 HTTP 200。首批无外部嵌入素材，首页视觉与字体来源见 CONTENT。图像、PDF 和视频入口的处理已使用隔离样稿验证。 |
@@ -52,10 +52,10 @@
 | BUILD-01 | P0 | S1,S9 | 锁文件可复现安装；check、build、生产预览通过，dist 仅发布资源。 | ARCHITECTURE §6 | B01 | IMPLEMENTED | PASS | `npm ci --offline`、`npm test`、`npm run check`、`npm run build` 通过，Astro 生产预览五条入口 HTTP 200。 |
 | BUILD-02 | P0 | S1,S9 | Pages 项目子路径及根域配置下页面、媒体、搜索、刷新均正确；不硬编码账户。 | ARCHITECTURE §7 | B02 | IMPLEMENTED | PASS | `npm run verify:s1` 在两种 base 核对页面、刷新、图片、Pagefind 与结果链接。S9 新增 canonical、OG 分享地址、favicon、404 产物与 HTTP 404 正文。 |
 | DEPLOY-01 | P0 | S9 | 授权后 main 触发 Actions 校验、构建、索引及部署；失败不覆盖成功版本。 | ARCHITECTURE §6–7 | B03 | IMPLEMENTED | PASS | `f7c5a88` 的[正常运行](https://github.com/W-livin/levi-portfolio/actions/runs/46424632743)通过云端测试、双路径隔离检索、产物检查及部署。[受控失败运行](https://github.com/W-livin/levi-portfolio/actions/runs/46425054083)在上传前按预期失败，上传及部署跳过。部署 ID `8166576889` 与 SHA 保持一致，首页、Projects、Knowledge 子路由 HTTP 200 且页面 SHA-256 与失败前一致。 |
-| DEPLOY-02 | P0 | S9 | HTTPS、正式地址、直接路由、404、页面 title/description；未购域名时仅域名项 N/A。 | ARCHITECTURE §7 | B04 | IMPLEMENTED | PASS | 默认 [GitHub Pages 地址](https://w-livin.github.io/levi-portfolio/) 实测 HTTP 301 到 HTTPS，六个公共路由 HTTP 200 且 title/description/canonical 正确，未知子路由返回自定义 404。Edge 390px 验证直达刷新、同源资源、主题和空站搜索。 |
+| DEPLOY-02 | P0 | S9 | HTTPS、正式地址、直接路由、404、页面 title/description；未购域名时仅域名项 N/A。 | ARCHITECTURE §7 | B04 | IMPLEMENTED | PASS | 默认地址实测 HTTP 301 到 HTTPS、主要路由 HTTP 200、自定义 404 和 canonical。首批正式内容[部署成功](https://github.com/W-livin/levi-portfolio/actions/runs/46428301528)，Edge 390/1440px 复测研究、About、同源资源、直达刷新和真实搜索结果。 |
 | PERF-01 | P0 | S2,S9 | 核心字体、CSS、JS、搜索及图片同源，自托管而非易失效 CDN。 | ARCHITECTURE §8 | B05 | IMPLEMENTED | PASS | Edge Network 冷缓存核对首页字体和景观、内页 CSS/JS、样稿图片、KaTeX 字体和按需 Mermaid，均同源。Pagefind 在输入后才请求同源索引。 |
 | PERF-02 | P0 | S9 | 首屏关键资源目标 ≤1MB；非首屏懒加载，超预算说明与优化。 | ARCHITECTURE §8 | B06 | IMPLEMENTED | PASS | Edge 关闭缓存，在 1440/390px 测量九个样稿路由，均低于 1 MB。Mermaid 接近视口才载入，正文图片懒加载，PDF/视频首屏无请求。首批正式预览复测 About 约 44 kB、研究正文约 52 kB。 |
-| DEPLOY-03 | P0 | S9 | 授权部署后实际国内无代理网络测试；不可获得网络记 BLOCKED，不能伪造通过。 | ARCHITECTURE §7,§9 | B07 | BLOCKED | BLOCKED | Pages 空站预览已经上线。当前没有可确认的中国大陆无代理实测来源，线上 HTTP 与浏览器检查不能作为 B07 证据。 |
+| DEPLOY-03 | P0 | S9 | 授权部署后实际国内无代理网络测试；不可获得网络记 BLOCKED，不能伪造通过。 | ARCHITECTURE §7,§9 | B07 | IMPLEMENTED | PASS | 2026-11-30 21:32（北京时间），中国教育科研网校园 Wi‑Fi。Edge 显式禁用代理，同一浏览器实测前后出口均为中国大陆 AS4538。正式站首页、同源图像与字体、四入口、研究档案及正文刷新、About、两条实际搜索与跳转均正常。首批无视频入口，移动网络未覆盖。 |
 | DEPLOY-04 | P0 | S9 | 记录回滚与 Cloudflare 备选迁移；无授权不购买或更改外部服务。 | ARCHITECTURE §7 | B08 | IMPLEMENTED | PASS | `docs/DEPLOYMENT.md` 记录按成功 SHA 查找回退范围、审阅回退、重新部署和 Cloudflare Pages 根域配置；同工程根路径与子路径均已本地验证。 |
 | SCOPE-01 | P0 | S0,S9 | 无 CMS、OAuth、数据库、评论、注册、私人工作区、在线实验、知识图谱等额外功能。 | PRODUCT §4.1 | C07,V07 | IMPLEMENTED | PASS | 核对生产样稿路由、依赖、页面与 Edge 网络，功能范围与产品规范一致。核心交互和视觉对照证据见 VIS-01 与 SEC-01。 |
 

@@ -18,11 +18,18 @@ const base = import.meta.env.BASE_URL;
       const { metadata, title, englishTitle, path } = archive;
       const project = 'projectStatus' in metadata ? metadata : undefined;
       const types = [...new Set(documents.map(({ metadata }) => metadata.type))].map(documentTypeLabel);
+      const details = [
+        metadata.genre,
+        ...(project?.tools ?? []),
+        project && projectStages[project.projectStatus],
+        ...metadata.disciplines,
+        !project && types.length > 0 && `文档 · ${types.join(' / ')}`,
+      ].filter(Boolean).join(' · ');
       const titleId = `archive-title-${metadata.slug}`;
       return (
         <li>
           <a class="archive-row" href={withBase(path, base)} aria-labelledby={titleId}>
-            {metadata.cover ? (
+            {metadata.cover && (
               <img
                 class="archive-cover"
                 src={metadata.cover}
@@ -32,27 +39,15 @@ const base = import.meta.env.BASE_URL;
                 loading={index === 0 ? 'eager' : 'lazy'}
                 decoding="async"
               />
-            ) : (
-              <span class="archive-cover archive-cover--empty">暂无封面</span>
             )}
 
             <div class="archive-row__body">
-              <p class="archive-row__meta">
-                {[metadata.genre, ...(project?.tools ?? []), project && projectStages[project.projectStatus]]
-                  .filter(Boolean).join(' / ')}
-              </p>
-              <h2 class="archive-row__title" id={titleId}>{title}</h2>
-              {englishTitle && englishTitle !== title && <p class="archive-row__meta">{englishTitle}</p>}
+              <h2 class="archive-row__title" id={titleId}>
+                <span>{title}</span>
+                {englishTitle && englishTitle !== title && <span class="archive-row__english-title" lang="en">{englishTitle}</span>}
+              </h2>
               <p class="archive-row__summary">{metadata.description}</p>
-              {metadata.disciplines.length > 0 && (
-                <p class="archive-row__meta">{metadata.disciplines.join(' · ')}</p>
-              )}
-              {!project && types.length > 0 && (
-                <p class="archive-row__meta">文档类型 · {types.join(' / ')}</p>
-              )}
-              <span class="archive-row__action" aria-hidden="true">
-                {isProjects ? '查看项目档案' : '查看研究档案'} ↗
-              </span>
+              <p class="archive-row__meta">{details}</p>
             </div>
           </a>
         </li>

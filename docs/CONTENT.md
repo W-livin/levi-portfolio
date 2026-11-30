@@ -53,7 +53,7 @@ content/
 | englishTitle | string，可选 |
 | slug | string，必需；与目录一致 |
 | description | string，必需；简短定位 |
-| cover | 本地相对路径，可选；无图用统一空封面，不伪造实机 |
+| cover | 本地相对路径，可选；无图时列表显示文字条目 |
 | coverAlt | string，cover 存在时必需 |
 | genre | string，必需 |
 | disciplines | string[]，设计方向 |
