@@ -43,12 +43,12 @@
 | VIS-03 | P0 | S2 | 文字目标对比度、焦点、语义标题/标签/alt、键盘操作；不单靠颜色表达。 | DESIGN §7 | V04,V06 | IMPLEMENTED | PASS | 核对双主题正文与导航色值，最低约 5.40:1、5.44:1；代码色值见 DOC-04。Edge 实测 Tab 跳转、焦点环、原生键盘激活、减少动效；四种宽度核对主标题，样稿图片具 alt。 |
 | VIS-04 | P0 | S2,S3 | 无明显闪白抖动、阻塞动画、拉伸图片；内容画面原色，动效克制。 | DESIGN §6 | V05 | IMPLEMENTED | PASS | Edge 记录已保存主题生效后的初次内容绘制，对照首页亮相与开场跳过状态。实际封面维持 16:9 等比裁切，无滤镜；减少动效时直达菜单。 |
 | CONTENT-01 | P0 | S1,S8 | 本地 Markdown/YAML/Codex 编辑、预览、排序与主动发布，README 可复现，无 CMS。 | CONTENT §6 | C01 | IMPLEMENTED | PASS | 从内容模板实际构建并预览隔离样稿，验证自动生成路由、手动改序、更新、稳定链接和搜索变化。README 记录步骤。正式作品导入见 TRUTH-01。 |
-| CONTENT-02 | P0 | S1,S8 | 未公开草稿及资源只留本地忽略目录/仓库外；验证 Git 忽略与发布前 diff。 | CONTENT §1,§6 | C02,C05 | IN_PROGRESS | BLOCKED | `git check-ignore` 与隔离构建验证本地草稿不进入页面与索引。README 写明审阅新增文件和暂存 diff；正式待提交范围和隐私检查仍需内容及公开范围。 |
+| CONTENT-02 | P0 | S1,S8 | 未公开草稿及资源只留本地忽略目录/仓库外；验证 Git 忽略与发布前 diff。 | CONTENT §1,§6 | C02,C05 | IN_PROGRESS | BLOCKED | `git check-ignore` 与隔离构建验证本地草稿不进入页面与索引。首个本地提交已检查暂存范围、常见凭据格式和生产产物。正式内容及公开范围仍需发布前确认。 |
 | CONTENT-03 | P0 | S1 | 非 published 内容及未发布父档案的子文档从页面、列表、索引、客户端数据和媒体排除。 | CONTENT §3 | C03 | IMPLEMENTED | PASS | `npm run verify:s1` 在两种 base 核对草稿和未公开父档案的子文档不进入路由、应用产物、媒体或 Pagefind 索引。 |
 | CONTENT-04 | P0 | S1 | Schema 验证非法字段、重复标识、父子关系及链接；必要校验失败阻止构建。 | ARCHITECTURE §4 | C04 | IMPLEMENTED | PASS | `npm run verify:s1` 验证非法状态、重复 slug、错误 owner、失效站内链接及锚点、非安全协议会阻止构建。 |
 | CONTENT-05 | P0 | S8 | 撤回更新页面和索引及链接；明确历史/缓存无法保证保密。 | CONTENT §6 | C06 | IMPLEMENTED | PASS | 使用隔离子路径构建，处理引用后将文档、词条和素材移入 `_drafts/`，重建确认旧路由及媒体为 HTTP 404，Pagefind 无命中。README 说明历史、缓存和下载可能留存。 |
 | SEC-01 | P0 | S1,S9 | 不公开秘密/私人资料/未授权素材；禁止任意 JS、不安全嵌入、计划外登录或服务。 | ARCHITECTURE §8 | C05,C07 | IN_PROGRESS | BLOCKED | C07 已用双路径构建及 Edge 核对，样稿拒绝执行性协议、原始正文脚本不执行、媒体按需访问。产物检查阻止未允许的源文件和符号链接。C05 仍需审核正式素材与暂存范围。 |
-| GIT-01 | P0 | S8 | 本地可审查的 Git 回退；不强推、不复制整套工程。 | CONTENT §6 | C08 | BLOCKED | BLOCKED | `git status --short --branch` 显示 main 尚无提交，当前缺少可恢复的 Git 历史。待有授权的本地提交后，用测试修改验证回退。 |
+| GIT-01 | P0 | S8 | 本地可审查的 Git 回退；不强推、不复制整套工程。 | CONTENT §6 | C08 | IMPLEMENTED | PASS | 2026-11-30 从本地基线 `0b755e0` 临时检出，提交一处 README 测试修改，再执行 `git revert`。回退后的文件树哈希与基线一致，`git diff --exit-code` 通过，恢复 `main` 时工作区干净。 |
 | BUILD-01 | P0 | S1,S9 | 锁文件可复现安装；check、build、生产预览通过，dist 仅发布资源。 | ARCHITECTURE §6 | B01 | IMPLEMENTED | PASS | `npm ci --offline`、`npm test`、`npm run check`、`npm run build` 通过，Astro 生产预览五条入口 HTTP 200。 |
 | BUILD-02 | P0 | S1,S9 | Pages 项目子路径及根域配置下页面、媒体、搜索、刷新均正确；不硬编码账户。 | ARCHITECTURE §7 | B02 | IMPLEMENTED | PASS | `npm run verify:s1` 在两种 base 核对页面、刷新、图片、Pagefind 与结果链接。S9 新增 canonical、OG 分享地址、favicon、404 产物与 HTTP 404 正文。 |
 | DEPLOY-01 | P0 | S9 | 授权后 main 触发 Actions 校验、构建、索引及部署；失败不覆盖成功版本。 | ARCHITECTURE §6–7 | B03 | IMPLEMENTED | BLOCKED | `.github/workflows/pages.yml` 通过 actionlint 1.7.12，构建命令在本地通过。PR 仅检查，main 在检查成功后上传 dist 并部署。尚无配置远程与部署授权，GitHub 实际运行和失败保留待验。 |
