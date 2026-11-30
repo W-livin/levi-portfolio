@@ -45,11 +45,27 @@
 .site-brand {
   grid-area: brand;
   justify-self: start;
-  display: inline-grid;
+  display: inline-flex;
   align-items: center;
+  gap: 0.08em;
   min-block-size: 2.75rem;
-  font: 700 1.5rem/1 var(--font-mono);
+
+  font: 400 1.75rem/1 "Jersey 25", var(--font-mono);
+  letter-spacing: 0.04em;
   text-decoration: none;
+}
+
+.site-brand__text {
+  display: inline-block;
+}
+
+.site-brand__dot {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 0.17em;
+  height: 0.17em;
+  background: currentColor;
+  transform: translateY(0.27em);
 }
 
 .site-nav {

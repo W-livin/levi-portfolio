@@ -8,10 +8,24 @@ interface Props {
 
 const { section } = Astro.props;
 const base = import.meta.env.BASE_URL;
+
+// Logo 字体
+const logoFont = withBase('/fonts/jersey-25-latin.woff2', base);
+
+const logoFontFace = `@font-face {
+  font-family: "Jersey 25";
+  src: url("${logoFont}") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}`;
 ---
 <header class="site-header" data-nav-root data-pagefind-ignore>
   <div class="shell-frame site-header__inner">
-    <a class="site-brand" href={withBase('/#main-content', base)} aria-label="LEVI. · 主页">LEVI.</a>
+    <a class="site-brand" href={withBase('/#main-content', base)} aria-label="LEVI. · 主页">
+      <span class="site-brand__text">LEVI</span>
+      <span class="site-brand__dot" aria-hidden="true"></span>
+    </a>
     <button class="shell-control nav-toggle" type="button" data-nav-toggle hidden
       aria-label="栏目菜单" aria-expanded="false" aria-controls="primary-navigation">
       <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round">
@@ -47,6 +61,8 @@ const base = import.meta.env.BASE_URL;
     </button>
   </div>
 </header>
+
+<style is:inline set:html={logoFontFace}></style>
 
 <script>
   import '../scripts/navigation.ts';
