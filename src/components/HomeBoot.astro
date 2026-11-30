@@ -1,0 +1,14 @@
+---
+import { homeBootBootstrap } from '../scripts/home-boot.ts';
+---
+
+<dialog class="home-boot" data-home-boot data-state="idle" lang="en"
+  aria-label="Welcome to Levi's Portfolio" data-pagefind-ignore>
+  <div class="home-boot__content">
+    <p class="home-boot__line" aria-hidden="true"><span data-home-boot-text></span><span class="home-boot__cursor"></span></p>
+    <button class="home-boot__enter" type="button" data-home-boot-enter autofocus>
+      <span data-home-boot-prompt>Skip Opening</span>
+    </button>
+  </div>
+</dialog>
+<script is:inline data-home-boot-script set:html={homeBootBootstrap}></script>

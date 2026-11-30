@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import { getSiteContent } from '../lib/site-content.ts';
+import { withBase } from '../lib/urls.ts';
+
+const { pages } = await getSiteContent();
+const home = withBase('/#main-content', import.meta.env.BASE_URL);
+---
+
+<Base title="404 页面未找到" description="这个作品集页面可能已经移动或撤回。" searchAvailable={pages.length > 0} noindex>
+  <main class="site-main" id="main-content" tabindex="-1" data-pagefind-ignore>
+    <h1>404 页面未找到</h1>
+    <p>请检查网址，或通过导航找到所需内容。</p>
+    <a href={home}>返回主页</a>
+  </main>
+</Base>

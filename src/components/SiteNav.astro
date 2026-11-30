@@ -1,0 +1,56 @@
+---
+import { sections } from '../lib/sections.ts';
+import { withBase } from '../lib/urls.ts';
+
+interface Props {
+  section?: string;
+}
+
+const { section } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+<header class="site-header" data-nav-root data-pagefind-ignore>
+  <div class="shell-frame site-header__inner">
+    <a class="site-brand" href={withBase('/#main-content', base)} aria-label="LEVI. · 主页">LEVI.</a>
+    <button class="shell-control nav-toggle" type="button" data-nav-toggle hidden
+      aria-label="栏目菜单" aria-expanded="false" aria-controls="primary-navigation">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round">
+        <path class="nav-toggle__menu" d="M4 6h16M4 12h16M4 18h16" />
+        <path class="nav-toggle__close" d="m6 6 12 12M18 6 6 18" />
+      </svg>
+    </button>
+    <nav class="site-nav" id="primary-navigation" aria-label="栏目导航" data-nav-panel>
+      {sections.map((item) => {
+        const href = withBase(item.path, base);
+        const current = item.name === section ? (Astro.url.pathname === href ? 'page' : 'location') : undefined;
+        return <a href={href} aria-current={current}>{item.name}</a>;
+      })}
+    </nav>
+    <button class="shell-control search-toggle" type="button" data-search-toggle hidden
+      aria-label="全站搜索" aria-haspopup="dialog" aria-controls="site-search"
+      aria-keyshortcuts="Control+K Meta+K" title="全站搜索 (Ctrl/⌘ + K)">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round">
+        <circle cx="10.5" cy="10.5" r="5.5" />
+        <path d="m14.5 14.5 4.5 4.5" />
+      </svg>
+      <span aria-hidden="true">Search</span>
+    </button>
+    <button class="shell-control theme-toggle" type="button" data-theme-toggle hidden
+      aria-label="浅色主题" aria-pressed="false" title="切换深浅主题">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+        <g class="theme-toggle__sun">
+          <circle cx="12" cy="12" r="3.8" />
+          <path d="M12 2.5v2m0 15v2M2.5 12h2m15 0h2M5.3 5.3l1.4 1.4m10.6 10.6 1.4 1.4m0-13.4-1.4 1.4M6.7 17.3l-1.4 1.4" />
+        </g>
+        <path class="theme-toggle__moon" d="M20.7 15A8.5 8.5 0 0 1 9 3.3 8.5 8.5 0 1 0 20.7 15Z" />
+      </svg>
+    </button>
+  </div>
+</header>
+
+<script>
+  import '../scripts/navigation.ts';
+  import { startThemeToggle } from '../scripts/theme.ts';
+
+  startThemeToggle();
+</script>

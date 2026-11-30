@@ -1,0 +1,45 @@
+{
+  "name": "levi-portfolio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "check": "astro check && node scripts/check.mjs",
+    "build": "node scripts/build.mjs",
+    "preview": "astro preview",
+    "preview:s5": "node tests/verify-s1.mjs --preview-documents",
+    "preview:sample": "node tests/verify-s1.mjs --preview-sample",
+    "verify:s1": "node tests/verify-s1.mjs",
+    "test": "node --disable-warning=ExperimentalWarning --test tests/core.test.mjs tests/home-boot.test.mjs tests/document-reader.test.mjs tests/profile.test.mjs"
+  },
+  "dependencies": {
+    "@shikijs/rehype": "^3.0.0",
+    "astro": "^6.0.0",
+    "github-slugger": "^2.0.0",
+    "katex": "^0.16.0",
+    "mdast-util-to-string": "^4.0.0",
+    "mermaid": "^11.0.0",
+    "rehype-katex": "^7.0.0",
+    "rehype-stringify": "^10.0.0",
+    "remark-gfm": "^4.0.0",
+    "remark-math": "^6.0.0",
+    "remark-parse": "^11.0.0",
+    "remark-rehype": "^11.0.0",
+    "unified": "^11.0.0",
+    "unist-util-visit": "^5.0.0",
+    "yaml": "^2.0.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.0",
+    "@types/hast": "^3.0.0",
+    "@types/mdast": "^4.0.0",
+    "@types/node": "^22.0.0",
+    "pagefind": "^1.4.0",
+    "typescript": "^5.9.0"
+  }
+}

@@ -1,0 +1,23 @@
+---
+import type { BreadcrumbItem } from '../lib/sections.ts';
+import { withBase } from '../lib/urls.ts';
+
+interface Props {
+  items: BreadcrumbItem[];
+}
+
+const { items } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+<nav class="breadcrumbs" aria-label="面包屑" data-pagefind-ignore>
+  <ol role="list">
+    {items.map(({ path, label }, index) => (
+      <li>
+        {index > 0 && <span class="breadcrumbs__divider" aria-hidden="true">/</span>}
+        {index === items.length - 1
+          ? <span aria-current="page">{label}</span>
+          : <a href={withBase(path, base)}>{label}</a>}
+      </li>
+    ))}
+  </ol>
+</nav>

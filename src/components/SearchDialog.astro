@@ -1,0 +1,42 @@
+---
+import { sections } from '../lib/sections.ts';
+import { normalizeBase } from '../lib/urls.ts';
+import '../styles/search.css';
+
+interface Props { available: boolean }
+const { available } = Astro.props;
+const base = normalizeBase(import.meta.env.BASE_URL);
+---
+
+<dialog id="site-search" class="site-search" aria-labelledby="site-search-title"
+  data-search-base={base} data-search-available={String(available)} data-pagefind-ignore>
+  <div class="site-search__panel">
+    <header class="site-search__header">
+      <h2 id="site-search-title">全站搜索</h2>
+      <form method="dialog">
+        <button class="shell-control" type="submit" aria-label="关闭搜索" title="关闭搜索 (Esc)">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round">
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </form>
+    </header>
+    <input type="search" aria-label="搜索关键词" placeholder="搜索项目、研究、词条、履历…" autocomplete="off"
+      spellcheck="false" enterkeyhint="search" autofocus />
+    <div class="site-search__filters" role="group" aria-label="按栏目筛选">
+      <button type="button" data-search-section="" aria-pressed="true">全部</button>
+      {sections.map(({ name }) => <button type="button" data-search-section={name} aria-pressed="false">{name}</button>)}
+    </div>
+    <div class="site-search__scroll" data-search-scroll>
+      <p class="site-search__status" role="status" data-search-status>输入关键词开始搜索。</p>
+      <ol class="site-search__results" aria-label="搜索结果" data-search-results></ol>
+      <button type="button" class="site-search__more" data-search-more hidden>显示更多结果</button>
+    </div>
+    <p class="site-search__hint"><span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span></p>
+  </div>
+</dialog>
+
+<script>
+  import { startSiteSearch } from '../scripts/search.ts';
+  startSiteSearch();
+</script>

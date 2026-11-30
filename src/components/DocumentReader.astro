@@ -1,0 +1,74 @@
+---
+import { documentTypeLabel } from '../lib/archive.ts';
+import type { PublishedPage } from '../lib/content.ts';
+import { categories } from '../lib/sections.ts';
+import { withBase } from '../lib/urls.ts';
+import '../styles/document.css';
+
+interface NavItem { path: string; title: string }
+interface Props {
+  entry: Extract<PublishedPage, { kind: 'document' | 'knowledge' }>;
+  parent: NavItem;
+  groups: { label?: string; items: NavItem[] }[];
+}
+const { entry, parent, groups } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const parentLabel = { Projects: '项目档案', Research: '研究档案', Knowledge: '知识分类' }[entry.section];
+const category = entry.metadata.category;
+const categoryName = categories.find(({ slug }) => slug === category)?.description ?? category;
+const labels = [...new Set([
+  ...(entry.kind === 'document' ? [documentTypeLabel(entry.metadata.type)] : []),
+  ...(categoryName ? [categoryName] : []), ...entry.tags,
+])];
+const { createdAt, updatedAt } = entry.metadata;
+const hasToc = entry.headings.length > 0;
+---
+<div class:list={['reader', { 'reader--with-toc': hasToc }]}>
+  <details class="reader-panel reader-siblings" open data-reader-fold="(max-width: 47.99rem)" data-pagefind-ignore>
+    <summary><span>{parent.title} / {parentLabel}</span></summary>
+    <nav aria-label="同级文档">
+      {groups.map(({ label, items }) => (
+        <div class="reader-group">
+          {label && <p>{label}</p>}
+          <ul>
+            {items.map(({ path, title }) => (
+              <li><a href={withBase(path, base)} aria-current={path === entry.path ? 'page' : undefined}>{title}</a></li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      <a class="reader-back" href={withBase(parent.path, base)}><span aria-hidden="true">← </span>返回{parentLabel}</a>
+    </nav>
+  </details>
+  {hasToc && (
+    <details class="reader-panel reader-toc" open data-reader-fold="(max-width: 70rem)" data-pagefind-ignore>
+      <summary>本文目录</summary>
+      <nav aria-label="本文目录">
+        <ul>
+          {entry.headings.map(({ id, text, depth }) => (
+            <li style={`--toc-level:${depth - 2}`}><a href={`#${encodeURIComponent(id)}`} data-reader-anchor={id}>{text}</a></li>
+          ))}
+        </ul>
+      </nav>
+    </details>
+  )}
+  <article id="main-content" class="reader-article" tabindex="-1">
+    <header class="reader-heading">
+      <h1 data-pagefind-meta="title">{entry.title}</h1>
+      {entry.englishTitle && <p lang="en">{entry.englishTitle}</p>}
+      {entry.description && <p data-pagefind-meta="description">{entry.description}</p>}
+      {(labels.length > 0 || createdAt || updatedAt) && (
+        <ul class="reader-meta" aria-label="文档信息">
+          {labels.map((label) => <li>{label}</li>)}
+          {createdAt && <li>创建于 <time datetime={createdAt}>{createdAt}</time></li>}
+          {updatedAt && updatedAt !== createdAt && <li>更新于 <time datetime={updatedAt}>{updatedAt}</time></li>}
+        </ul>
+      )}
+    </header>
+    <div class="reader-prose" set:html={entry.html} />
+  </article>
+</div>
+<script>
+  import { startDocumentReader } from '../scripts/document-reader.ts';
+  startDocumentReader();
+</script>

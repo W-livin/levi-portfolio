@@ -1,0 +1,170 @@
+---
+import type { GetStaticPaths } from 'astro';
+import ArchiveDetail from '../components/ArchiveDetail.astro';
+import ArchiveList from '../components/ArchiveList.astro';
+import DocumentReader from '../components/DocumentReader.astro';
+import KnowledgeIndex from '../components/KnowledgeIndex.astro';
+import AboutProfile from '../components/AboutProfile.astro';
+import Base from '../layouts/Base.astro';
+import { documentTypeLabel, groupDocuments, type ArchiveRecord, type DocumentPage } from '../lib/archive.ts';
+import type { PublishedPage } from '../lib/content.ts';
+import { categories, sections, type BreadcrumbItem } from '../lib/sections.ts';
+import { getSiteContent } from '../lib/site-content.ts';
+import { withBase } from '../lib/urls.ts';
+import '../styles/archive.css';
+import 'katex/dist/katex.min.css';
+
+interface Summary {
+  path: string;
+  title: string;
+  description?: string;
+  englishTitle?: string;
+}
+
+interface Route {
+  title: string;
+  description?: string;
+  section: string;
+  entry?: PublishedPage;
+  knowledgeIndex?: { category: (typeof categories)[number]; entries: Summary[] };
+  archiveIndex?: { section: 'Projects' | 'Research'; records: ArchiveRecord[] };
+  archiveDetail?: ArchiveRecord;
+  reader?: { parent: Summary; groups: { label?: string; items: Summary[] }[] };
+}
+
+interface Props extends Route {
+  breadcrumbs: BreadcrumbItem[];
+  footerLinks: { label: string; url: string }[];
+  searchAvailable: boolean;
+}
+
+export const getStaticPaths = (async () => {
+  const { pages } = await getSiteContent();
+  const existing = new Map(pages.map((page) => [page.path, page]));
+  const routes = new Map<string, Route>();
+  const summary = ({ path, title, englishTitle, description }: PublishedPage): Summary => ({ path, title, englishTitle, description });
+  const knowledgeIndexes = categories.map((category) => ({
+    category,
+    entries: pages.filter((page) => page.kind === 'knowledge' && page.metadata.category === category.slug).map(summary),
+  }));
+  const archives = new Map<string, ArchiveRecord>();
+  for (const archive of pages) {
+    if (archive.kind !== 'archive') continue;
+    const documents: DocumentPage[] = [];
+    for (const path of archive.documents) {
+      const document = existing.get(path);
+      if (document?.kind === 'document') documents.push(document);
+    }
+    archives.set(archive.path, { archive, documents });
+  }
+
+  for (const item of sections) {
+    const archiveIndex: Route['archiveIndex'] = item.name === 'Projects' || item.name === 'Research'
+      ? { section: item.name, records: [...archives.values()].filter(({ archive }) => archive.section === item.name) }
+      : undefined;
+    routes.set(item.path, {
+      title: item.name,
+      description: item.description,
+      section: item.name,
+      entry: existing.get(item.path),
+      knowledgeIndex: item.name === 'Knowledge' ? knowledgeIndexes[0] : undefined,
+      archiveIndex,
+    });
+  }
+
+  for (const index of knowledgeIndexes) {
+    const { category } = index;
+    const path = `/knowledge/${category.slug}/`;
+    routes.set(path, {
+      title: category.title,
+      description: category.description,
+      section: 'Knowledge',
+      knowledgeIndex: index,
+    });
+  }
+
+  for (const page of pages) {
+    if (routes.has(page.path)) continue;
+    let reader: Route['reader'];
+    if (page.kind === 'document') {
+      const record = archives.get(page.parentPath)!;
+      reader = {
+        parent: summary(record.archive),
+        groups: [...groupDocuments(record.documents)].map(([type, items]) => ({
+          label: documentTypeLabel(type), items: items.map(summary),
+        })),
+      };
+    } else if (page.kind === 'knowledge') {
+      const path = `/knowledge/${page.metadata.category}/`;
+      const category = routes.get(path)!;
+      reader = { parent: { path, title: category.title }, groups: [{ items: category.knowledgeIndex!.entries }] };
+    }
+    routes.set(page.path, {
+      title: page.title,
+      description: page.description,
+      section: page.section,
+      entry: page,
+      archiveDetail: archives.get(page.path),
+      reader,
+    });
+  }
+
+  const about = existing.get('/about/');
+  const footerLinks = about?.kind === 'profile' ? (about.metadata?.contacts ?? []).map(({ label, url }) => ({
+    label, url: url.startsWith('#') ? about.path + url : url,
+  })) : [];
+  return Array.from(routes, ([path, props]) => {
+    const breadcrumbs: BreadcrumbItem[] = [{ path: '/', label: 'Home' }];
+    const segments = path.slice(1, -1).split('/');
+    for (let index = 0; index < segments.length; index++) {
+      const ancestorPath = `/${segments.slice(0, index + 1).join('/')}/`;
+      const ancestor = routes.get(ancestorPath);
+      if (!ancestor) continue;
+
+      const sectionName = sections.find((item) => item.path === ancestorPath)?.name;
+      breadcrumbs.push({ path: ancestorPath, label: sectionName ?? ancestor.entry?.title ?? ancestor.title });
+    }
+    return {
+      params: { slug: path.slice(1, -1) },
+      props: { ...props, breadcrumbs, footerLinks, searchAvailable: pages.length > 0 },
+    };
+  });
+}) satisfies GetStaticPaths;
+
+const {
+  title, description, section, entry, knowledgeIndex,
+  archiveIndex, archiveDetail, reader, breadcrumbs, footerLinks, searchAvailable,
+} = Astro.props;
+const pageTitle = entry?.title ?? title;
+const pageDescription = entry?.description ?? description;
+const base = import.meta.env.BASE_URL;
+---
+<Base title={pageTitle} description={pageDescription} {section} {breadcrumbs} {footerLinks} {searchAvailable}>
+  <main
+    id={reader ? undefined : 'main-content'}
+    class="site-main"
+    tabindex={reader ? undefined : -1}
+    data-pagefind-body={entry ? '' : undefined}
+    data-pagefind-ignore={entry ? undefined : ''}
+    data-pagefind-filter={entry ? `section:${section}` : undefined}
+    data-pagefind-meta={entry ? `path:${withBase(entry.path, base)}` : undefined}
+  >
+    {knowledgeIndex && <KnowledgeIndex {...knowledgeIndex} />}
+    {archiveIndex && (
+      <section class="archive-index" aria-labelledby="archive-index-title">
+        <h1 id="archive-index-title">{pageTitle}</h1>
+        {pageDescription && <p class="archive-index__summary">{pageDescription}</p>}
+        <ArchiveList records={archiveIndex.records} section={archiveIndex.section} />
+      </section>
+    )}
+    {archiveDetail && <ArchiveDetail record={archiveDetail} />}
+    {reader && (entry?.kind === 'document' || entry?.kind === 'knowledge') && (
+      <DocumentReader entry={entry} parent={reader.parent} groups={reader.groups} />
+    )}
+    {section === 'About' && <AboutProfile profile={entry?.kind === 'profile' ? entry : undefined} />}
+  </main>
+</Base>
+<script>
+  import { startMermaid } from '../scripts/mermaid.ts';
+  startMermaid();
+</script>

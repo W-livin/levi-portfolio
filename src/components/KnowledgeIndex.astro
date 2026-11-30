@@ -1,0 +1,47 @@
+---
+import type { PublishedPage } from '../lib/content.ts';
+import { categories } from '../lib/sections.ts';
+import { withBase } from '../lib/urls.ts';
+import '../styles/knowledge.css';
+
+interface Props {
+  category: (typeof categories)[number];
+  entries: Pick<PublishedPage, 'title' | 'path' | 'englishTitle' | 'description'>[];
+}
+
+const { category, entries } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+<header class="knowledge-heading">
+  <h1 lang="en">Knowledge</h1>
+  <p>概念、机制、设计方法与技术理解</p>
+</header>
+<div class="knowledge-index">
+  <nav aria-label="知识分类" class="knowledge-categories">
+    {categories.map((item) => (
+      <a href={withBase(`/knowledge/${item.slug}/`, base)} aria-current={category.slug === item.slug ? 'page' : undefined}>
+        <strong lang="en">{item.title}</strong>
+        <span>{item.description}</span>
+      </a>
+    ))}
+  </nav>
+  <section class="knowledge-entries" aria-labelledby="knowledge-category-title">
+    <h2 id="knowledge-category-title" lang="en">{category.title}</h2>
+    {entries.length ? (
+      <ul>
+        {entries.map(({ title, englishTitle, description, path }) => (
+          <li>
+            <a href={withBase(path, base)}>
+              <span class="knowledge-entry__text">
+                <strong>{title}</strong>
+                {englishTitle && englishTitle !== title && <span lang="en">{englishTitle}</span>}
+                {description && <span class="knowledge-entry__summary">{description}</span>}
+              </span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    ) : <p>该分类暂无已发布词条。</p>}
+  </section>
+</div>

@@ -1,0 +1,37 @@
+---
+import { documentTypeLabel, groupDocuments, type DocumentPage } from '../lib/archive.ts';
+import { withBase } from '../lib/urls.ts';
+
+interface Props {
+  documents: DocumentPage[];
+  section: 'Projects' | 'Research';
+}
+
+const { documents, section } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const groups = groupDocuments(documents);
+---
+
+{groups.size > 0 && (
+  <section class="archive-documents" aria-labelledby="archive-documents-title" data-pagefind-ignore>
+    <h2 id="archive-documents-title">{section === 'Projects' ? '设计与开发文档' : '研究文档'}</h2>
+    {[...groups].map(([type, items]) => (
+      <section class="document-group">
+        <h3>{documentTypeLabel(type)}</h3>
+        <ul>
+          {items.map(({ title, description, path, metadata }) => (
+            <li>
+              <a class="document-entry" href={withBase(path, base)} aria-labelledby={`entry-title-${metadata.slug}`}>
+                <span>
+                  <strong id={`entry-title-${metadata.slug}`}>{title}</strong>
+                  {description && <span class="document-entry__summary">{description}</span>}
+                </span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </section>
+)}

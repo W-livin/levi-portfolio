@@ -1,0 +1,77 @@
+---
+import { projectStages, type ArchiveRecord } from '../lib/archive.ts';
+import DocumentIndex from './DocumentIndex.astro';
+
+interface Props {
+  record: ArchiveRecord;
+}
+
+const { archive, documents } = Astro.props.record;
+const { metadata, section, title, englishTitle, tags } = archive;
+const project = 'projectStatus' in metadata ? metadata : undefined;
+const facts = [
+  { label: '品类', value: metadata.genre },
+  { label: project ? '设计方向' : '研究方向', value: metadata.disciplines.join(' · ') },
+  { label: '开发工具', value: project?.tools?.join(' · ') },
+  { label: '个人职责', value: project?.roles.join(' · ') },
+  { label: '开发进度', value: project && projectStages[project.projectStatus] },
+  { label: '开始日期', value: project?.startDate, date: true },
+  { label: '结束日期', value: project?.endDate, date: true },
+  { label: '开发商', value: 'developer' in metadata ? metadata.developer : undefined },
+];
+
+const demoKinds = new Set(['video', 'demo', 'download']);
+const links = metadata.links ?? [];
+const demos = links.filter(({ kind }) => demoKinds.has(kind));
+const references = links.filter(({ kind }) => !demoKinds.has(kind));
+---
+
+<article class="archive-detail">
+  <div class:list={['archive-overview', { 'archive-overview--split': metadata.cover }]}>
+    {metadata.cover && (
+      <img
+        class="archive-cover"
+        src={metadata.cover}
+        alt={metadata.coverAlt}
+        width="720"
+        height="405"
+        decoding="async"
+      />
+    )}
+    <div class="archive-overview__body">
+      <h1 data-pagefind-meta="title">{title}</h1>
+      {englishTitle && englishTitle !== title && <p class="archive-overview__meta">{englishTitle}</p>}
+      <p class="archive-overview__summary" data-pagefind-meta="description">{metadata.description}</p>
+      {metadata.overview && <p>{metadata.overview}</p>}
+      <dl class="archive-metadata">
+        {facts.map(({ label, value, date }) => value && (
+          <div>
+            <dt>{label}</dt>
+            <dd>{date ? <time datetime={value}>{value}</time> : value}</dd>
+          </div>
+        ))}
+      </dl>
+      {tags.length > 0 && <p class="archive-overview__meta">{tags.join(' · ')}</p>}
+    </div>
+  </div>
+
+  {demos.length > 0 && (
+    <section class="archive-demos" aria-labelledby="archive-demos-title">
+      <h2 id="archive-demos-title">演示与下载</h2>
+      <ul class="archive-resource-list">
+        {demos.map(({ label, url }) => <li><a href={url}>{label}</a></li>)}
+      </ul>
+    </section>
+  )}
+
+  <DocumentIndex {documents} {section} />
+
+  {references.length > 0 && (
+    <section class="archive-links" aria-labelledby="archive-links-title">
+      <h2 id="archive-links-title">{project ? '相关链接' : '资料来源'}</h2>
+      <ul class="archive-resource-list">
+        {references.map(({ label, url }) => <li><a href={url}>{label}</a></li>)}
+      </ul>
+    </section>
+  )}
+</article>

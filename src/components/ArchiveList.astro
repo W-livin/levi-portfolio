@@ -1,0 +1,64 @@
+---
+import { documentTypeLabel, projectStages, type ArchiveRecord } from '../lib/archive.ts';
+import { withBase } from '../lib/urls.ts';
+
+interface Props {
+  records: ArchiveRecord[];
+  section: 'Projects' | 'Research';
+}
+
+const { records, section } = Astro.props;
+const isProjects = section === 'Projects';
+const base = import.meta.env.BASE_URL;
+---
+
+{records.length > 0 ? (
+  <ul class="archive-list">
+    {records.map(({ archive, documents }, index) => {
+      const { metadata, title, englishTitle, path } = archive;
+      const project = 'projectStatus' in metadata ? metadata : undefined;
+      const types = [...new Set(documents.map(({ metadata }) => metadata.type))].map(documentTypeLabel);
+      const titleId = `archive-title-${metadata.slug}`;
+      return (
+        <li>
+          <a class="archive-row" href={withBase(path, base)} aria-labelledby={titleId}>
+            {metadata.cover ? (
+              <img
+                class="archive-cover"
+                src={metadata.cover}
+                alt={metadata.coverAlt}
+                width="720"
+                height="405"
+                loading={index === 0 ? 'eager' : 'lazy'}
+                decoding="async"
+              />
+            ) : (
+              <span class="archive-cover archive-cover--empty">暂无封面</span>
+            )}
+
+            <div class="archive-row__body">
+              <p class="archive-row__meta">
+                {[metadata.genre, ...(project?.tools ?? []), project && projectStages[project.projectStatus]]
+                  .filter(Boolean).join(' / ')}
+              </p>
+              <h2 class="archive-row__title" id={titleId}>{title}</h2>
+              {englishTitle && englishTitle !== title && <p class="archive-row__meta">{englishTitle}</p>}
+              <p class="archive-row__summary">{metadata.description}</p>
+              {metadata.disciplines.length > 0 && (
+                <p class="archive-row__meta">{metadata.disciplines.join(' · ')}</p>
+              )}
+              {!project && types.length > 0 && (
+                <p class="archive-row__meta">文档类型 · {types.join(' / ')}</p>
+              )}
+              <span class="archive-row__action" aria-hidden="true">
+                {isProjects ? '查看项目档案' : '查看研究档案'} ↗
+              </span>
+            </div>
+          </a>
+        </li>
+      );
+    })}
+  </ul>
+) : (
+  <p class="archive-list-empty">{isProjects ? '暂无已发布项目。' : '暂无已发布游戏研究。'}</p>
+)}

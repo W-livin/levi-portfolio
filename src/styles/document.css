@@ -1,0 +1,138 @@
+.reader {
+  --reader-gap: clamp(1.25rem, 2.4vw, 2.25rem);
+  display: grid;
+  grid-template-columns: clamp(13.75rem, 16.7vw, 16.25rem) minmax(0, 1fr);
+  grid-template-areas: "siblings article";
+  align-items: start;
+  gap: 1rem var(--reader-gap);
+}
+
+.reader--with-toc {
+  grid-template-columns: clamp(13.75rem, 16.7vw, 16.25rem) minmax(0, 1fr) clamp(11.25rem, 14.5vw, 13.75rem);
+  grid-template-areas: "siblings article toc";
+}
+
+.reader-panel {
+  position: sticky;
+  inset-block-start: calc(var(--header-height) + 1rem);
+  min-inline-size: 0;
+  max-block-size: calc(100dvh - var(--header-height) - 2rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  font-size: 0.9375rem;
+}
+
+.reader-siblings {
+  grid-area: siblings;
+  padding-inline-end: 1rem;
+  border-inline-end: 1px solid var(--border);
+}
+.reader-toc {
+  grid-area: toc;
+  padding-inline-start: 1rem;
+  border-inline-start: 1px solid var(--border);
+}
+
+.reader-panel summary {
+  position: sticky;
+  inset-block-start: 0;
+  background: var(--background);
+  padding: 0.35rem 0.25rem;
+  color: var(--text);
+  font-weight: 650;
+  cursor: pointer;
+}
+.reader-panel summary::marker { color: var(--muted); font-size: 0.78em; }
+.reader-panel ul, .reader-meta { margin: 0; padding: 0; list-style: none; }
+.reader-panel a {
+  display: block;
+  padding: 0.45rem 0.625rem;
+  border-inline-start: 3px solid transparent;
+  color: var(--muted);
+  line-height: 1.5;
+  text-decoration: none;
+}
+.reader-panel a:hover { color: var(--text); background: var(--surface); }
+.reader-panel a[aria-current] {
+  border-inline-start-color: var(--accent);
+  background: var(--surface);
+  color: var(--accent);
+  font-weight: 650;
+}
+.reader-panel :focus-visible { outline-offset: -2px; }
+.reader-group p {
+  margin: 1rem 0 0.35rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.reader-siblings .reader-back { margin-top: 1rem; color: var(--accent); }
+.reader-toc li { padding-inline-start: calc(var(--toc-level) * 0.625rem); }
+.reader-article {
+  grid-area: article;
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 56.25rem;
+}
+.reader-heading { border-block-end: 1px solid var(--border); padding-block-end: 1rem; }
+.reader-heading h1 { font-size: clamp(1.75rem, 2.65vw, 2.375rem); }
+.reader-heading p { margin-block: 0.4rem; }
+.reader-meta { display: flex; flex-wrap: wrap; gap: 0.25rem 0.8rem; margin-top: 0.6rem; color: var(--muted); font-size: 0.875rem; }
+.reader-prose { font-size: 1rem; line-height: 1.8; }
+.reader-prose :is(h2,h3,h4,h5,h6) { margin: 1.75rem 0 0.625rem; line-height: 1.35; }
+.reader-prose h2 { font-size: 1.625rem; }
+.reader-prose h3 { font-size: 1.25rem; }
+.reader-prose :is(h4,h5,h6) { font-size: 1rem; }
+.reader-prose p { margin: 0.75rem 0; }
+.reader-prose blockquote {
+  margin: 1rem 0;
+  border-inline-start: 3px solid var(--accent);
+  padding-inline-start: 1rem;
+  color: var(--muted);
+}
+.reader-prose :is(pre,.table-scroll,.katex-display,.diagram-scroll) {
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+.reader-prose :is(pre,.table-scroll,.diagram-scroll) { margin: 1rem 0; border: 1px solid var(--border); }
+.reader-prose pre { font-size: 0.875rem; line-height: 1.6; }
+.reader-prose :not(pre) > code { padding: 0.1em 0.3em; background: var(--surface); }
+.reader-prose table { inline-size: 100%; border-collapse: collapse; line-height: 1.5; }
+.reader-prose :is(th,td) {
+  min-inline-size: 5.5rem;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--border);
+  text-align: start;
+  overflow-wrap: normal;
+}
+.reader-prose th { background: var(--surface); }
+.reader-prose .mermaid-diagram { display: block; max-inline-size: none; margin-inline: auto; }
+.reader-prose summary { color: var(--accent); cursor: pointer; }
+.reader-prose .katex-display { padding-block: 0.25em; }
+.reader-prose img { vertical-align: middle; }
+
+@media (max-width: 70rem) {
+  .reader--with-toc {
+    grid-template-columns: clamp(13.75rem, 20vw, 15rem) minmax(0, 1fr);
+    grid-template-areas: "siblings toc" "siblings article";
+  }
+  .reader-toc {
+    position: static;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--border);
+  }
+}
+@media (max-width: 47.99rem) {
+  .reader, .reader--with-toc {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "siblings" "article";
+    gap: 0.75rem;
+  }
+  .reader--with-toc { grid-template-areas: "siblings" "toc" "article"; }
+  .reader-siblings {
+    position: static;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--border);
+  }
+  .reader-panel summary, .reader-panel a { min-block-size: 2.75rem; align-content: center; }
+  .reader-article { padding-block-start: 0.5rem; }
+}

@@ -1,0 +1,8 @@
+/node_modules/
+/.astro/
+/dist/
+/content/_drafts/
+/.env
+/.env.*
+/coverage/
+*.log
