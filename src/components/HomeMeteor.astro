@@ -1,0 +1,161 @@
+
+<div class="home-meteors" data-home-meteors aria-hidden="true"></div>
+
+<style is:global>
+  .home-meteors {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 55svh;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .home-meteor {
+    position: absolute;
+    width: var(--length);
+    height: 2px;
+    opacity: 0;
+    transform-origin: left center;
+    background: linear-gradient(
+      90deg,
+      #d4ffde 0%,
+      #a0e6ad 15%,
+      #6da97b80 40%,
+      transparent 100%
+    );
+
+    animation: home-meteor-fall
+      var(--duration) linear forwards;
+  }
+
+  .home-meteor::before {
+    content: "";
+    position: absolute;
+    left: -2px;
+    top: -1px;
+    width: 4px;
+    height: 4px;
+    background: #d4ffde;
+    box-shadow: 0 0 5px #a0e6ad66;
+  }
+
+  @keyframes home-meteor-fall {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, 0, 0) rotate(-35deg);
+    }
+
+    12% {
+      opacity: 0.9;
+    }
+
+    60% {
+      opacity: 0.75;
+    }
+
+    100% {
+      opacity: 0;
+      transform:
+        translate3d(var(--dx), var(--dy), 0)
+        rotate(-35deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .home-meteors {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const layer = document.querySelector<HTMLElement>(
+    '[data-home-meteors]'
+  );
+
+  const boot = document.querySelector<HTMLDialogElement>(
+    '[data-home-boot]'
+  );
+
+  const motion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)'
+  );
+
+  const random = (min: number, max: number) =>
+    min + Math.random() * (max - min);
+
+  let timer = 0;
+
+  function stop() {
+    window.clearTimeout(timer);
+    layer?.replaceChildren();
+  }
+
+  function createMeteor() {
+    if (!layer || document.hidden || motion.matches || boot?.open) {
+      return;
+    }
+
+    if (layer.childElementCount > 3) return;
+
+    const meteor = document.createElement('span');
+    meteor.className = 'home-meteor';
+
+    const height = layer.clientHeight;
+
+    const distance = random(150, 350);
+    const dx = -Math.min(distance, height * 0.7);
+    const dy = -dx * Math.tan(35 * Math.PI / 180);
+
+    meteor.style.left = `${random(10, 100)}%`;
+    meteor.style.top = `${random(5, 70)}%`;
+
+    meteor.style.setProperty(
+      '--length', `${random(45, 95)}px`
+    );
+
+    meteor.style.setProperty(
+      '--duration', `${random(0.8, 1.4)}s`
+    );
+
+    meteor.style.setProperty('--dx', `${dx}px`);
+    meteor.style.setProperty('--dy', `${dy}px`);
+
+    layer.appendChild(meteor);
+
+    meteor.addEventListener(
+      'animationend',
+      () => meteor.remove(),
+      { once: true }
+    );
+  }
+
+  function schedule(first = false) {
+    window.clearTimeout(timer);
+
+    if (!layer || document.hidden || motion.matches || boot?.open) {
+      return;
+    }
+
+    timer = window.setTimeout(() => {
+      createMeteor();
+      schedule();
+    }, first ? random(300, 800) : random(800, 2000));
+  }
+
+  function restart() {
+    stop();
+    schedule(true);
+  }
+
+  boot?.addEventListener('close', restart);
+
+  document.addEventListener('visibilitychange', restart);
+  motion.addEventListener('change', restart);
+
+  window.addEventListener('pagehide', stop);
+  window.addEventListener('pageshow', restart);
+
+  schedule(true);
+</script>

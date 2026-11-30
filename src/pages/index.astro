@@ -1,5 +1,7 @@
+
 ---
 import HomeBoot from '../components/HomeBoot.astro';
+import HomeMeteor from '../components/HomeMeteor.astro';
 import Base from '../layouts/Base.astro';
 import { sections } from '../lib/sections.ts';
 import { withBase } from '../lib/urls.ts';
@@ -8,6 +10,7 @@ import '../styles/home.css';
 const base = import.meta.env.BASE_URL;
 const landscape = withBase('/images/home-landscape.webp', base);
 const homeFont = withBase('/fonts/jersey-25-latin.woff2', base);
+
 const homeFontFace = `@font-face {
   font-family: "Jersey 25";
   src: url("${homeFont}") format("woff2");
@@ -17,22 +20,61 @@ const homeFontFace = `@font-face {
 }`;
 ---
 
-<Base title="Levi's Portfolio" description="Levi 的游戏设计作品集" home>
+<Base
+  title="Levi's Portfolio"
+  description="Levi 的游戏设计作品集"
+  home
+>
   <style is:inline set:html={homeFontFace}></style>
+
   <HomeBoot />
-  <main id="main-content" class="home-main" tabindex="-1" data-home-menu data-pagefind-ignore>
-    <img class="home-landscape" src={landscape} alt="" fetchpriority="high" />
+
+  <main
+    id="main-content"
+    class="home-main"
+    tabindex="-1"
+    data-home-menu
+    data-pagefind-ignore
+  >
+    <img
+      class="home-landscape"
+      src={landscape}
+      alt=""
+      fetchpriority="high"
+    />
+
+    <HomeMeteor />
+
     <div class="home-menu">
       <p class="home-brand">Levi</p>
-      <h1 class="home-title"><span>Gameplay</span> <span>Designer</span></h1>
-      <p class="home-role">Combat Design / System Design</p>
-      <p class="home-description">Game projects, research and design knowledge</p>
+
+      <h1 class="home-title">
+        <span>Gameplay</span>
+        <span>Designer</span>
+      </h1>
+
+      <p class="home-role">
+        Combat Design / System Design
+      </p>
+
+      <p class="home-description">
+        Game projects, research and design knowledge
+      </p>
+
       <nav class="home-links" aria-label="主菜单">
         {sections.map(({ name, path }, index) => (
-          <a href={withBase(path, base)} data-home-menu-first={index === 0 ? '' : undefined}>{name}</a>
+          <a
+            href={withBase(path, base)}
+            data-home-menu-first={index === 0 ? '' : undefined}
+          >
+            {name}
+          </a>
         ))}
       </nav>
     </div>
-    <p class="home-copyright"><small>© LEVI</small></p>
+
+    <p class="home-copyright">
+      <small>© LEVI</small>
+    </p>
   </main>
 </Base>
