@@ -1,0 +1,14 @@
+title: 光尽之处
+englishTitle: BEYOND THE LIGHT
+slug: beyond-the-light
+description: 第一人称洞穴潜水模拟。玩家沿引导绳进入地下水系，测绘、采样，并把调查成果带回岸上。
+cover: assets/cover.webp
+coverAlt: 金色水光照入蓝紫色水下裂谷，潜水员的手套出现在左下角
+genre: 第一人称探索模拟
+disciplines: [系统设计, 关卡设计]
+tools: [Unity, C#]
+roles: []
+projectStatus: in-development
+overview: 职业生涯从九顿天窗的一次浅台测绘开始，最终回到白岩谷调查两条地下河的交汇。八个地区的地貌、水文和委托各有不同。玩家通过训练取得资格，为每次行动安排器材与返程；已提交的测绘成果可以由下一名潜水员继续使用。
+order: 20
+status: published

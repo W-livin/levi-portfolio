@@ -1,0 +1,47 @@
+- title: 无畏契约
+  genre: 战术竞技 FPS
+  playtime: 900
+  experience: 关注枪械性能、地图控制、信息博弈以及角色技能对交战条件的影响。
+  researchLink: /research/valorant/combat-design/
+  order: 10
+
+- title: 三角洲行动
+  genre: 战术射击 / 搜打撤
+  playtime: 500
+  experience: 关注装备差异、交战节奏、战术决策和风险收益结构。
+  order: 20
+
+- title: SIFU
+  genre: 第三人称动作
+  experience: 关注架势机制、攻防转换、敌人行为及战斗节奏。
+  order: 30
+
+- title: Hades II
+  genre: 动作 Roguelite
+  experience: 关注武器攻击模组、战斗遭遇、能力构筑与局内成长。
+  order: 40
+
+- title: 荒野大镖客 2
+  genre: 开放世界
+  experience: 关注世界构建、环境交互、叙事表达与沉浸体验。
+  order: 50
+
+- title: Minecraft
+  genre: 沙盒
+  experience: 具有生存电路及服务器生电玩法经验，关注机制组合与复杂系统的涌现。
+  order: 60
+
+- title: 双人成行
+  genre: 双人合作冒险
+  experience: 关注合作机制、关卡教学与玩法变化。
+  order: 70
+
+- title: 赛博朋克 2077
+  genre: 开放世界 RPG
+  experience: 关注角色成长、战斗流派及世界叙事。
+  order: 80
+
+- title: 最后生还者
+  genre: 动作冒险
+  experience: 关注资源约束、战斗遭遇与叙事节奏。
+  order: 90

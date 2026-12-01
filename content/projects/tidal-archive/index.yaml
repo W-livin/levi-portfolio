@@ -1,0 +1,13 @@
+title: Tidal Archive
+slug: tidal-archive
+description: 等距视角动作 Roguelite。玩家在海底城的攻防间隙收集回声，调整站位，让上一击再次命中。
+cover: assets/cover.webp
+coverAlt: 覆有藤壶的青铜弧片围成潮纹徽记，中央水滴中翻卷着白色浪花
+genre: 等距动作 Roguelite
+disciplines: [战斗设计, 武器设计]
+tools: [Godot, GDScript]
+roles: []
+projectStatus: in-development
+overview: 玩家从退潮档案馆出发，穿过四个城区，寻找失声海底城留下的记忆。精准闪避积攒的回声能让上一击延迟复现。六把武器决定攻击轨迹，局内刻印改变复现的位置、时机和代价；带回档案馆的记忆则解锁下一次下潜可用的武器与能力。
+order: 10
+status: published

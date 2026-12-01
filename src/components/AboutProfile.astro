@@ -1,9 +1,13 @@
+
 ---
 import type { PublishedPage } from '../lib/content.ts';
 import '../styles/document.css';
 import '../styles/profile.css';
 
-interface Props { profile?: Extract<PublishedPage, { kind: 'profile' }> }
+interface Props {
+  profile?: Extract<PublishedPage, { kind: 'profile' }>
+}
+
 const { profile } = Astro.props;
 const metadata = profile?.metadata;
 const education = metadata?.education ?? [];
@@ -11,65 +15,170 @@ const skills = metadata?.skills ?? [];
 const projects = metadata?.projectLinks ?? [];
 const contacts = metadata?.contacts ?? [];
 const games = profile?.gamingExperience ?? [];
+
+const skillDescriptions: Record<string, string> = {
+  '战斗机制设计': '角色技能、攻防机制、敌人行为与操作反馈',
+  '游戏系统设计': '核心循环、资源流转、成长体系与风险收益',
+  '玩法原型开发': '玩法逻辑实现、原型验证与测试迭代',
+  '游戏机制分析': '商业游戏拆解、设计目标与机制关系研究',
+};
 ---
+
 <article class="about-profile">
+
   <header class="about-heading">
-    <div>
-      <h1 data-pagefind-meta="title">{profile?.title ?? 'About'}</h1>
-      {profile?.englishTitle && profile.englishTitle !== profile.title && <p lang="en">{profile.englishTitle}</p>}
-      {metadata?.title && <p class="about-role">{metadata.title}</p>}
-      {profile?.description && <p class="about-intro" data-pagefind-meta="description">{profile.description}</p>}
-      {metadata?.careerDirection && <p>求职方向 · {metadata.careerDirection}</p>}
-      {profile && profile.tags.length > 0 && <p class="about-tags">{profile.tags.join(' · ')}</p>}
-      {!profile && <p class="about-intro">暂无已公开的履历资料。</p>}
-    </div>
-    {metadata?.avatar && <img class="about-avatar" src={metadata.avatar} alt={metadata.avatarAlt} width="128" height="128" />}
-  </header>
-  {(education.length > 0 || skills.length > 0) && (
-    <section class="about-row">
-      <h2>{education.length && skills.length ? '教育与技能' : education.length ? '教育背景' : '专业技能'}</h2>
-      <div>
-        {education.length > 0 && (
-          <ul class="about-records">
-            {education.map(({ school, major, degree, period }) => {
-              const detail = [major, degree, period].filter(Boolean).join(' · ');
-              return <li><strong>{school}</strong>{detail && <p>{detail}</p>}</li>;
-            })}
-          </ul>
+    <div class="about-heading-content">
+      <p class="about-eyebrow">ABOUT / PROFILE</p>
+
+      <h1 data-pagefind-meta="title">
+        {profile?.title ?? 'About'}
+        {profile?.englishTitle && (
+          <span class="about-english-name">
+            / {profile.englishTitle}
+          </span>
         )}
-        {skills.length > 0 && <ul class="about-skills" aria-label="专业技能">{skills.map((skill) => <li>{skill}</li>)}</ul>}
+      </h1>
+
+      {metadata?.title && (
+        <p class="about-role">{metadata.title}</p>
+      )}
+
+      {education[0] && (
+        <p class="about-affiliation">
+          {[education[0].school, education[0].major,
+            education[0].period].filter(Boolean).join(' · ')}
+        </p>
+      )}
+
+      {profile?.description && (
+        <p class="about-intro"
+           data-pagefind-meta="description">
+          {profile.description}
+        </p>
+      )}
+
+      {metadata?.careerDirection && (
+        <p class="about-direction">
+          {metadata.careerDirection}
+        </p>
+      )}
+
+      <div class="about-actions">
+        {metadata?.resume && (
+          <a href={metadata.resume} download>下载简历</a>
+        )}
+        {contacts.map(({ label, url }) => (
+          <a href={url}>{label} ↗</a>
+        ))}
+      </div>
+    </div>
+
+    {metadata?.avatar && (
+      <img class="about-avatar"
+           src={metadata.avatar}
+           alt={metadata.avatarAlt}
+           width="200"
+           height="200" />
+    )}
+  </header>
+
+  {education.length > 0 && (
+    <section class="about-row">
+      <h2>
+        <span>BACKGROUND</span>
+        教育背景
+      </h2>
+
+      <div class="about-education">
+        {education.map(({ school, major, degree, period }) => (
+          <div class="about-education-record">
+            <div>
+              <h3>{school}</h3>
+              <p>{[major, degree].filter(Boolean).join(' · ')}</p>
+            </div>
+            <span class="about-period">{period}</span>
+          </div>
+        ))}
       </div>
     </section>
   )}
-  {projects.length > 0 && (
+
+  {skills.length > 0 && (
     <section class="about-row">
-      <h2>项目与研究</h2>
-      <ul class="about-links">{projects.map(({ label, url }) => <li><a href={url}>{label}</a></li>)}</ul>
+      <h2>
+        <span>DESIGN INTERESTS</span>
+        设计方向
+      </h2>
+
+      <div class="about-skill-grid">
+        {skills.map(skill => (
+          <div class="about-skill">
+            <h3>{skill}</h3>
+            {skillDescriptions[skill] && (
+              <p>{skillDescriptions[skill]}</p>
+            )}
+          </div>
+        ))}
+      </div>
     </section>
   )}
+
   {games.length > 0 && (
     <section class="about-row">
-      <h2>游戏经历</h2>
-      <ul class="about-records">
-        {games.map(({ title, genre, playtime, experience, researchLink }) => (
-          <li>
-            <h3>{title}</h3>
-            <p class="about-game-meta">{[genre, typeof playtime === 'number' ? `${playtime} 小时` : playtime].filter(Boolean).join(' · ')}</p>
+      <h2>
+        <span>GAME EXPERIENCE</span>
+        游戏经历
+      </h2>
+
+      <div class="about-game-grid">
+        {games.map(({ title, genre, playtime,
+                     experience, researchLink }) => (
+          <article class="about-game">
+            <div class="about-game-header">
+              <h3>{title}</h3>
+              {playtime !== undefined && (
+                <span class="about-playtime">
+                  {typeof playtime === 'number'
+                    ? `${playtime}h`
+                    : playtime}
+                </span>
+              )}
+            </div>
+            <p class="about-game-meta">{genre}</p>
             <p>{experience}</p>
-            {researchLink && <a href={researchLink} aria-label={`阅读研究 · ${title}`}>阅读研究</a>}
-          </li>
+            {researchLink && (
+              <a href={researchLink}>阅读研究 ↗</a>
+            )}
+          </article>
         ))}
-      </ul>
-    </section>
-  )}
-  {profile?.html && <Fragment set:html={profile.html} />}
-  {(metadata?.resume || contacts.length > 0) && (
-    <section class="about-row">
-      <h2>{metadata?.resume && contacts.length ? '简历与联系' : metadata?.resume ? '简历' : '联系方式'}</h2>
-      <div>
-        {metadata?.resume && <a class="about-resume" href={metadata.resume} download>下载简历（PDF）</a>}
-        {contacts.length > 0 && <ul class="about-links">{contacts.map(({ label, url }) => <li><a href={url}>{label}</a></li>)}</ul>}
       </div>
     </section>
   )}
+
+  {projects.length > 0 && (
+    <section class="about-row">
+      <h2>
+        <span>PORTFOLIO</span>
+        项目与研究
+      </h2>
+
+      <div class="about-project-grid">
+        {projects.map(({ label, url, kind }) => (
+          <a class="about-project" href={url}>
+            <div>
+              <span>{kind === 'project'
+                ? 'PROJECTS' : 'RESEARCH'}</span>
+              <h3>{label}</h3>
+            </div>
+            <span aria-hidden="true">↗</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {profile?.html && (
+    <Fragment set:html={profile.html} />
+  )}
+
 </article>

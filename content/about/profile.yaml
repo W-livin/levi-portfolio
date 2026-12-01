@@ -1,9 +1,29 @@
 displayName: 王利威
+englishTitle: Levi
 title: Gameplay Designer
-description: 关注战斗策划与系统策划。作品集收录游戏机制分析与战斗设计研究。
+
+description: 关注游戏战斗机制、系统设计与玩法实现。目前通过独立游戏开发和商业游戏研究积累设计经验。
+
 careerDirection: 战斗策划 / 系统策划
+
+education:
+  - school: 浙江大学
+    major: 计算机科学与技术
+    degree: 本科
+    period: 2023 — 2027
+
+skills:
+  - 战斗机制设计
+  - 游戏系统设计
+  - 玩法原型开发
+  - 游戏机制分析
+
 projectLinks:
-  - label: VALORANT 战斗设计研究
-    url: /research/valorant/combat-design/
+  - label: 独立游戏项目
+    url: /projects/
+    kind: project
+  - label: 商业游戏研究
+    url: /research/
     kind: research
+
 status: published
