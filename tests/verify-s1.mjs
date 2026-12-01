@@ -114,6 +114,7 @@ async function verifyPagefind(origin, base, at) {
     for (const query of ['架势', '动作取消', 'Input Buffering', 'Boss', '架势 Boss']) {
       await expectRoute(query, 'Research', documentRoute);
     }
+    await expectRoute('美术分析', 'Research', '/research/sifu/sections/art-analysis/');
     const inputBuffer = await expectRoute('Input Buffering', 'Knowledge', knowledgeRoute);
     assert.equal(inputBuffer.meta.title, '输入缓冲');
     const resource = '/knowledge/system-design/resource-log/';

@@ -60,11 +60,6 @@
   font-weight: 650;
 }
 .reader-panel :focus-visible { outline-offset: -2px; }
-.reader-group p {
-  margin: 1rem 0 0.35rem;
-  color: var(--muted);
-  font-size: 0.8125rem;
-}
 .reader-siblings .reader-back { margin-top: 1rem; color: var(--accent); }
 .reader-toc li { padding-inline-start: calc(var(--toc-level) * 0.625rem); }
 .reader-article {

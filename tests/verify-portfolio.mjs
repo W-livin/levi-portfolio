@@ -43,10 +43,13 @@ export function verifyHome(html, base) {
 }
 
 export async function verifyArchives(readHtml, base) {
-  const [projectIndex, researchIndex, project, game, noOptions, projectDocument, researchDocument] =
+  const projectSection = `${projectRoute}sections/combat-design/`;
+  const combatSection = `${gameRoute}sections/combat-analysis/`;
+  const artSection = `${gameRoute}sections/art-analysis/`;
+  const [projectIndex, researchIndex, project, game, noOptions, projectDocument, researchDocument, projectChapters, combatChapters, artChapters] =
     await Promise.all([
       '/projects/', '/research/', projectRoute, gameRoute, '/projects/order-beta/',
-      `${projectRoute}z-last/`, documentRoute,
+      `${projectRoute}z-last/`, documentRoute, projectSection, combatSection, artSection,
     ].map(readHtml));
 
   for (const [index, path, asset, alt] of [
@@ -55,7 +58,7 @@ export async function verifyArchives(readHtml, base) {
   ]) {
     contains(index, ['class="archive-list"', `src="${base}${asset.slice(1)}"`, `alt="${alt}"`], 'Archive index');
     assert.match(index, /<h1 id="archive-index-title" class="visually-hidden">/u);
-    assert.doesNotMatch(index, /archive-index__summary|archive-cover--empty|暂无封面/u);
+    assert.doesNotMatch(index, /archive-index__summary|暂无封面/u);
     const rows = [...index.matchAll(/<a\b[^>]*\bclass="archive-row"[^>]*>/gu)].map((row) => row[0]);
     assert.equal(rows.filter((row) => row.includes(href(base, path))).length, 1,
       `Each archive row must be one link to ${path}`);
@@ -64,9 +67,15 @@ export async function verifyArchives(readHtml, base) {
   const textOnlyRow = [...projectIndex.matchAll(/<a\b[^>]*\bclass="archive-row"[^>]*>[\s\S]*?<\/a>/gu)]
     .map(([row]) => row).find((row) => row.includes(href(base, '/projects/order-beta/')));
   assert.ok(textOnlyRow, 'A project without a cover remains a linked row');
-  assert.doesNotMatch(textOnlyRow, /<img\b/u);
-  contains(projectIndex, ['Local fixture tool', '原型阶段'], 'Projects index');
-  contains(researchIndex, ['战斗拆解', '系统拆解'], 'Research index');
+  assert.doesNotMatch(textOnlyRow, /archive-cover|<img\b/u);
+  const uncoveredResearchRow = [...researchIndex.matchAll(/<a\b[^>]*\bclass="archive-row"[^>]*>[\s\S]*?<\/a>/gu)]
+    .map(([row]) => row).find((row) => row.includes(href(base, '/research/no-cover/')));
+  assert.ok(uncoveredResearchRow, 'A game without a cover remains a linked row');
+  assert.match(uncoveredResearchRow, /<span class="archive-cover archive-cover--empty" aria-hidden="true">/u);
+  assert.doesNotMatch(uncoveredResearchRow, /<img\b/u);
+  contains(projectIndex, ['archive-row__summary', 'Local fixture tool', '原型阶段'], 'Projects index');
+  assert.match(researchIndex, /class="archive-row__meta"[^>]*>Synthetic · 战斗拆解 \/ 系统拆解<\/p>/u);
+  assert.doesNotMatch(researchIndex, /archive-row__summary/u);
   inOrder(projectIndex, ['order-alpha', 'order-beta', 'order-last'].map((slug) => href(base, `/projects/${slug}/`)),
     'Projects order then slug');
 
@@ -76,27 +85,34 @@ export async function verifyArchives(readHtml, base) {
     'href="https://example.com/fixture-reference"', 'src="' + base + projectMediaRoute.slice(1) + '"',
   ], 'Project detail');
   assert.doesNotMatch(project, /<iframe\b|<video\b|>published</iu, 'Project links must not embed or reveal publishing state');
-  contains(game, ['archive-detail', 'archive-overview', 'Research verification overview token', 'class="archive-documents"'],
+  contains(game, ['archive-detail', 'archive-overview', 'Research verification overview token', 'class="document-index"'],
     'Research detail');
-  assert.doesNotMatch(noOptions, /archive-demos|archive-links|archive-cover|archive-documents/u,
+  assert.doesNotMatch(noOptions, /archive-demos|archive-links|archive-cover|document-index/u,
     'Detail with no optional inputs must hide those sections');
 
-  inOrder(project, [
-    '战斗设计', ...['a-first', 'b-tie', 'z-last'].map((slug) => href(base, `${projectRoute}${slug}/`)),
-    '系统设计', href(base, `${projectRoute}system-note/`),
-  ], 'Project document groups and order');
-  inOrder(game, ['战斗拆解', href(base, documentRoute), '系统拆解', href(base, `${gameRoute}system-note/`)],
-    'Game document groups and order');
+  inOrder(project, [href(base, projectSection), '战斗设计', href(base, `${projectRoute}sections/system-design/`), '系统设计'],
+    'Project section links');
+  inOrder(game, [href(base, artSection), '美术分析', href(base, combatSection), '战斗拆解',
+    href(base, `${gameRoute}sections/system-analysis/`), '系统拆解'], 'Research section links and configured order');
+  assert.ok(!game.includes(href(base, documentRoute)), 'Archive detail only shows section links');
+  assert.doesNotMatch(game, /研究文档|draftsectiontoken/u);
+  const projectChapterLinks = ['a-first', 'b-tie', 'z-last'].map((slug) => href(base, `${projectRoute}${slug}/`));
+  inOrder(projectChapters, projectChapterLinks, 'Project chapter order');
+  contains(combatChapters, [href(base, gameRoute), href(base, documentRoute)], 'Research chapter and breadcrumb');
+  assert.ok(!combatChapters.includes(href(base, `${gameRoute}system-note/`)), 'Section index lists only its own chapters');
+  inOrder(artChapters, [href(base, `${gameRoute}materials/`), '材质观察笔记',
+    href(base, `${gameRoute}visual-mood/`), '氛围与色彩'], 'Custom section chapter titles and order');
   assert.doesNotMatch(project, new RegExp(archiveBodyMarker, 'u'), 'Project index must not duplicate document body');
   contains(projectDocument, [archiveBodyMarker], 'Independent project document');
-  for (const [doc, parent, current] of [
-    [projectDocument, projectRoute, projectRoute + 'z-last/'],
-    [researchDocument, gameRoute, documentRoute],
-    [await readHtml(knowledgeRoute), '/knowledge/combat-design/', knowledgeRoute],
+  for (const [doc, parent, current, directory] of [
+    [projectDocument, projectSection, projectRoute + 'z-last/', '战斗设计目录'],
+    [researchDocument, combatSection, documentRoute, '战斗拆解目录'],
+    [await readHtml(knowledgeRoute), '/knowledge/combat-design/', knowledgeRoute, '同级文档'],
   ]) {
-    const siblings = doc.match(/<nav aria-label="同级文档">([\s\S]*?)<\/nav>/u)?.[1];
+    const siblings = doc.match(new RegExp(`<nav aria-label="${directory}">([\\s\\S]*?)<\\/nav>`, 'u'))?.[1];
     assert.ok(siblings);
-    contains(siblings, [href(base, parent), `${href(base, current)} aria-current="page"`], 'Reader siblings');
+    contains(doc, [href(base, parent)], 'Reader parent link');
+    contains(siblings, [`${href(base, current)} aria-current="page"`], 'Reader siblings');
     assert.equal(siblings.match(/aria-current="page"/gu)?.length, 1);
     assert.doesNotMatch(siblings, /draft-note|draft-word|draftdocumenttoken/u);
     const toc = doc.match(/<nav aria-label="本文目录">([\s\S]*?)<\/nav>/u)?.[1];
@@ -111,8 +127,11 @@ export async function verifyArchives(readHtml, base) {
   }
   contains(researchDocument, ['data-reader-anchor="记录方式-1"', 'datetime="2026-11-30"',
     `href="${videoUrl}"`, href(base, pdfRoute), `src="${base}${gifRoute.slice(1)}"`], 'Rich reading sample');
-  inOrder(projectDocument.match(/<nav aria-label="同级文档">([\s\S]*?)<\/nav>/u)[1],
-    ['a-first', 'b-tie', 'z-last', 'system-note'].map((slug) => href(base, projectRoute + slug + '/')), 'Sibling order');
+  const projectSiblings = projectDocument.match(/<nav aria-label="战斗设计目录">([\s\S]*?)<\/nav>/u)[1];
+  inOrder(projectSiblings, projectChapterLinks, 'Sibling order');
+  assert.doesNotMatch(projectSiblings, /system-note|reader-back/u);
+  contains(researchDocument, ['SIFU Local Fixture / 战斗拆解', href(base, gameRoute)], 'Research reader and breadcrumb');
+  assert.doesNotMatch(researchDocument, /研究档案|reader-back|system-note|visual-mood/u);
   const short = await readHtml(projectRoute + 'a-first/');
   assert.doesNotMatch(short, /<nav aria-label="本文目录">|reader--with-toc/u);
   for (const document of [projectDocument, researchDocument]) {

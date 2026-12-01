@@ -12,6 +12,14 @@ const localFile = text;
 const link = z.strictObject({ label: text, url: text, kind: text });
 const links = z.array(link).optional();
 
+const archiveSections = z.array(z.strictObject({
+  slug,
+  title: text,
+  order: z.number().int().optional(),
+})).refine((items) => new Set(items.map((item) => item.slug)).size === items.length, {
+  message: '栏目 slug 必须唯一',
+}).default([]);
+
 const publicEntry = {
   title: text,
   englishTitle: text.optional(),
@@ -29,6 +37,7 @@ const archiveFields = {
   genre: text,
   disciplines: z.array(text),
   overview: text.optional(),
+  sections: archiveSections,
   links,
 };
 

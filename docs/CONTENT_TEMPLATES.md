@@ -58,6 +58,19 @@ status: draft
 
 发布前删除用不到的小节。项目文档标明实际实现与计划。研究文章标明实测条件，并区分观察结果与推断。
 
+## 栏目与章节
+
+在项目或游戏的 `index.yaml` 中加入 `sections`。例如新增一个「美术分析」栏目。
+
+```yaml
+sections:
+  - slug: art-analysis
+    title: 美术分析
+    order: 40
+```
+
+在该项目或游戏下添加 Markdown 文章，把 frontmatter 的 `type` 设为 `art-analysis`。用文章的 `title` 命名章节、专题或笔记，再用 `order` 调整栏目内顺序。栏目含有已发布文章时，详情页会出现对应入口。
+
 ## 知识词条
 
 目标文件为 `knowledge/<category>/<entry-slug>.md`。`category` 与目录一致，可用 `combat-design`、`system-design`、`design-method`、`technical-understanding`。

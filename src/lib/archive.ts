@@ -1,11 +1,11 @@
 import type { PublishedPage } from './content.ts';
 
 export type ArchivePage = Extract<PublishedPage, { kind: 'archive' }>;
-export type DocumentPage = Extract<PublishedPage, { kind: 'document' }>;
+export type ArchiveSectionPage = Extract<PublishedPage, { kind: 'archive-section' }>;
 
 export interface ArchiveRecord {
   archive: ArchivePage;
-  documents: DocumentPage[];
+  sections: ArchiveSectionPage[];
 }
 
 export const projectStages = {
@@ -32,15 +32,4 @@ const documentTypeNames = new Map([
 
 export function documentTypeLabel(type: string): string {
   return documentTypeNames.get(type) ?? type;
-}
-
-export function groupDocuments(documents: DocumentPage[]): Map<string, DocumentPage[]> {
-  const groups = new Map<string, DocumentPage[]>();
-  for (const document of documents) {
-    const type = document.metadata.type;
-    const group = groups.get(type);
-    if (group) group.push(document);
-    else groups.set(type, [document]);
-  }
-  return groups;
 }

@@ -4,7 +4,7 @@
 }
 
 .archive-list,
-.document-group ul,
+.document-index ul,
 .archive-resource-list {
   margin: 0;
   padding: 0;
@@ -52,6 +52,10 @@
   background: var(--surface);
 }
 
+.archive-cover--empty {
+  border: 1px dashed var(--border);
+}
+
 .archive-row__title {
   display: flex;
   flex-wrap: wrap;
@@ -89,27 +93,31 @@
   text-underline-offset: 0.18em;
 }
 
-.archive-detail {
-  max-width: none;
+.archive-detail,
+.archive-section-index {
+  max-inline-size: none;
 }
 
 .archive-overview--split {
   display: grid;
-  grid-template-columns: minmax(0, 42%) minmax(0, 1fr);
+  grid-template-columns: clamp(13rem, 31%, 20rem) minmax(0, 1fr);
   align-items: start;
-  gap: clamp(1.5rem, 3vw, 2.75rem);
+  gap: clamp(1.25rem, 2.5vw, 2.25rem);
 }
 
 .archive-overview__body {
-  max-inline-size: 50rem;
+  max-inline-size: 42rem;
+  min-inline-size: 0;
 }
 
 .archive-overview__summary {
-  font-size: 1.125rem;
+  max-inline-size: 37rem;
+  font-size: 1.0625rem;
+  text-wrap: pretty;
 }
 
 .archive-metadata {
-  margin-block: 1.15rem 0;
+  margin-block: 0.875rem 0;
 }
 
 .archive-metadata > div {
@@ -119,8 +127,7 @@
   padding-block: 0.2rem;
 }
 
-.archive-metadata dt,
-.document-entry__summary {
+.archive-metadata dt {
   color: var(--muted);
 }
 
@@ -129,44 +136,41 @@
 }
 
 .archive-detail > section {
-  margin-block-start: clamp(2rem, 5vw, 4.5rem);
+  margin-block-start: clamp(1.5rem, 3vw, 2.5rem);
 }
 
-.archive-detail h2,
-.document-group h3 {
+.archive-detail h2 {
   margin-block: 0 0.75rem;
 }
 
-.document-group {
-  padding: 1rem 1.25rem 0.5rem;
-  border: 1px solid var(--border);
-  background: var(--surface);
-}
-
-.document-group + .document-group {
+.document-index {
   margin-block-start: 1rem;
 }
 
-.document-group h3 {
-  color: var(--accent);
-  font-size: 0.9rem;
+.archive-detail > .document-index {
+  margin-block-start: clamp(1rem, 2vw, 1.5rem);
 }
 
-.document-group ul > li + li {
+.document-index li {
   border-block-start: 1px solid var(--border);
 }
+
+.document-index li:last-child { border-block-end: 1px solid var(--border); }
 
 .document-entry {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 1rem;
-  padding-block: 0.45rem;
+  gap: 0.75rem;
+  min-block-size: 2.75rem;
+  padding: 0.5rem 0.875rem;
+  background: var(--surface);
   text-decoration: none;
 }
 
-.document-entry__summary {
-  display: block;
+.document-entry:is(:hover, :focus-visible) {
+  background: var(--background);
+  outline-offset: -2px;
 }
 
 .archive-resource-list {
@@ -182,16 +186,12 @@
     gap: 1rem;
   }
 
+  .archive-overview--split > .archive-cover {
+    max-inline-size: 22rem;
+  }
+
   .archive-row {
     --archive-thumbnail-width: clamp(4.5rem, 20vw, 5.5rem);
     align-items: start;
-  }
-
-  .document-group {
-    padding-block: 0.9rem;
-  }
-
-  .document-group {
-    padding-inline: 0.75rem;
   }
 }

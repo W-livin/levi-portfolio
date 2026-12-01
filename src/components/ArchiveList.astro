@@ -1,5 +1,5 @@
 ---
-import { documentTypeLabel, projectStages, type ArchiveRecord } from '../lib/archive.ts';
+import { projectStages, type ArchiveRecord } from '../lib/archive.ts';
 import { withBase } from '../lib/urls.ts';
 
 interface Props {
@@ -10,26 +10,27 @@ interface Props {
 const { records, section } = Astro.props;
 const isProjects = section === 'Projects';
 const base = import.meta.env.BASE_URL;
+const researchTypes = ['combat-analysis', 'system-analysis'];
 ---
 
 {records.length > 0 ? (
   <ul class="archive-list">
-    {records.map(({ archive, documents }, index) => {
+    {records.map(({ archive, sections }, index) => {
       const { metadata, title, englishTitle, path } = archive;
       const project = 'projectStatus' in metadata ? metadata : undefined;
-      const types = [...new Set(documents.map(({ metadata }) => metadata.type))].map(documentTypeLabel);
-      const details = [
-        metadata.genre,
-        ...(project?.tools ?? []),
-        project && projectStages[project.projectStatus],
-        ...metadata.disciplines,
-        !project && types.length > 0 && `文档 · ${types.join(' / ')}`,
-      ].filter(Boolean).join(' · ');
+      const labels = project
+        ? [...(project.tools ?? []), projectStages[project.projectStatus], ...metadata.disciplines]
+        : [researchTypes
+          .map((type) => sections.find(({ slug }) => slug === type)?.title)
+          .filter(Boolean)
+          .join(' / ')];
+      const details = [metadata.genre, ...labels].filter(Boolean).join(' · ');
       const titleId = `archive-title-${metadata.slug}`;
+      const metaId = project ? undefined : `archive-meta-${metadata.slug}`;
       return (
         <li>
-          <a class="archive-row" href={withBase(path, base)} aria-labelledby={titleId}>
-            {metadata.cover && (
+          <a class="archive-row" href={withBase(path, base)} aria-labelledby={titleId} aria-describedby={metaId}>
+            {metadata.cover ? (
               <img
                 class="archive-cover"
                 src={metadata.cover}
@@ -39,15 +40,15 @@ const base = import.meta.env.BASE_URL;
                 loading={index === 0 ? 'eager' : 'lazy'}
                 decoding="async"
               />
-            )}
+            ) : !isProjects && <span class="archive-cover archive-cover--empty" aria-hidden="true" />}
 
             <div class="archive-row__body">
               <h2 class="archive-row__title" id={titleId}>
                 <span>{title}</span>
                 {englishTitle && englishTitle !== title && <span class="archive-row__english-title" lang="en">{englishTitle}</span>}
               </h2>
-              <p class="archive-row__summary">{metadata.description}</p>
-              <p class="archive-row__meta">{details}</p>
+              {project && <p class="archive-row__summary">{metadata.description}</p>}
+              <p class="archive-row__meta" id={metaId}>{details}</p>
             </div>
           </a>
         </li>

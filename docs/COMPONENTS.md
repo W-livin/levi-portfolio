@@ -17,10 +17,10 @@
 
 | 组件 | 数据来源 | 输出、状态、约束 | 需求 |
 |---|---|---|---|
-| ArchiveList / ArchiveRow | 已发布 Project/Game，稳定排序 | 紧凑单列，真实封面用左侧缩略图，无图时整行文字。全行链接到详情，移动端缩小缩略图，空列表显示说明 | LIST-01,RECORD-02,RECORD-03 |
-| ArchiveDetail | 父档案、已发布子文档、有效媒体 | 概览、元信息、可选真实演示、分组索引；长文另页；无内容模块隐藏 | RECORD-01,RECORD-03,MEDIA-02 |
-| DocumentIndex | 按 type 分组的 Document | 标题、摘要、顺序与实际链接；不显示草稿 | RECORD-01,RECORD-03,CONTENT-03 |
-| DocumentLayout | Document/Knowledge、同级对象、标题树 | 左导航、中正文、右目录；桌面侧栏固定，窄屏先收右栏再收左栏；无标题则不生成 TOC | DOC-01,DOC-02,VIS-02 |
+| ArchiveList / ArchiveRow | 已发布 Project/Game，稳定排序 | 紧凑单列，左侧显示 16:9 封面缩略图。研究条目缺图时预留同尺寸空框，无图的项目使用整行文字。全行链接到详情，移动端缩小缩略图，空列表显示说明 | LIST-01,RECORD-02,RECORD-03 |
+| ArchiveDetail | 父档案、已有内容的栏目、有效媒体 | 概览、元信息、可选真实演示、栏目入口，空模块隐藏 | RECORD-01,RECORD-03,MEDIA-02 |
+| DocumentIndex | 有序的栏目或文章链接 | 详情页显示栏目名称，栏目页显示文章标题 | RECORD-01,RECORD-03,CONTENT-03 |
+| DocumentLayout | Document/Knowledge、同级对象、标题树 | 左栏显示当前栏目或知识分类的文章，中间正文，右侧本文目录。桌面侧栏固定，窄屏先收右栏再收左栏 | DOC-01,DOC-02,VIS-02 |
 | MarkdownBody | 校验后 Markdown | GFM、代码、公式、Mermaid、图片、视频/下载链接；安全协议与 URL base；宽内容局部滚动；不得执行任意脚本 | DOC-03,DOC-04,LINK-01,SEC-01 |
 | TableOfContents | 正文标题与锚点 | 真实标题锚点；定位不被固定导航挡住；当前项可辨；移动展开/收起 | DOC-02,VIS-02 |
 | KnowledgeIndex | 四分类、已发布词条 | 默认 Combat Design，分类状态可通过 URL 访问、刷新、返回。词条紧凑单列展示，中英文名可并排，详情使用普通链接 | KNOW-01 |

@@ -6,12 +6,12 @@ interface Props {
   record: ArchiveRecord;
 }
 
-const { archive, documents } = Astro.props.record;
-const { metadata, section, title, englishTitle, tags } = archive;
+const { archive, sections } = Astro.props.record;
+const { metadata, title, englishTitle, tags } = archive;
 const project = 'projectStatus' in metadata ? metadata : undefined;
 const facts = [
   { label: '品类', value: metadata.genre },
-  { label: project ? '设计方向' : '研究方向', value: metadata.disciplines.join(' · ') },
+  { label: '设计方向', value: project?.disciplines.join(' · ') },
   { label: '开发工具', value: project?.tools?.join(' · ') },
   { label: '个人职责', value: project?.roles.join(' · ') },
   { label: '开发进度', value: project && projectStages[project.projectStatus] },
@@ -55,6 +55,8 @@ const references = links.filter(({ kind }) => !demoKinds.has(kind));
     </div>
   </div>
 
+  <DocumentIndex items={sections} label={`${title}栏目`} />
+
   {demos.length > 0 && (
     <section class="archive-demos" aria-labelledby="archive-demos-title">
       <h2 id="archive-demos-title">演示与下载</h2>
@@ -63,8 +65,6 @@ const references = links.filter(({ kind }) => !demoKinds.has(kind));
       </ul>
     </section>
   )}
-
-  <DocumentIndex {documents} {section} />
 
   {references.length > 0 && (
     <section class="archive-links" aria-labelledby="archive-links-title">

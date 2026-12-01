@@ -62,6 +62,7 @@ content/
 | projectStatus | concept / prototype / in-development / completed |
 | startDate / endDate | date，可选 |
 | overview | string，可选；补充核心体验与设计目标 |
+| sections | 可选栏目配置，字段见 §3.3 |
 | links | Link[]，可选；video、demo、download、repository、reference 等 |
 | order | integer，默认 100 |
 | status | draft / published，必需；正式构建只输出 published |
@@ -75,16 +76,17 @@ content/
 | title / englishTitle | 中文或常用名称必需；英文名可选 |
 | slug | string，必需；与目录一致 |
 | description | string，游戏简介 |
-| cover / coverAlt | 可选图像；有图必须写 alt |
+| cover / coverAlt | 可选图像，有图须写 alt。研究列表为缺图条目预留 16:9 封面位 |
 | genre | string，必需 |
 | developer | string，可选，资料需准确 |
 | disciplines | string[]，研究方向 |
 | overview | string，可选；说明研究范围 |
+| sections | 可选栏目配置，字段见 §3.3 |
 | links | Link[]，可选；官网、商店或参考资料 |
 | order | integer，默认 100 |
 | status | draft / published，必需 |
 
-档案页仅列出已发布的所属文档及实际存在的分类。
+详情页显示已有发布内容的栏目入口，栏目页列出对应文章。
 
 ### 3.3 Document 通用文档（Markdown）
 
@@ -111,7 +113,7 @@ order: 10
 - Projects：`design-document`、`combat-design`、`system-design`、`implementation`、`devlog`、`retrospective`。
 - Research：`overview`、`combat-analysis`、`system-analysis`、`topic`、`mechanic-analysis`、`research-summary`。
 
-类型名称可在统一配置中扩展，不创建平行渲染系统。文档必须有已发布的父档案才能进入公开站点。每个档案内按文档类型分组（组顺序在配置定义），组内按 order 排序。
+文档的 `type` 对应所属栏目。在项目或游戏的 `index.yaml` 中，可通过 `sections` 自定义栏目名称和顺序。每项填写唯一的 `slug` 和 `title`，可选 `order`。将文章的 `type` 设为栏目 `slug`，文章在栏目内按自己的 `order` 排序，标题可以是章节名、专题名或笔记名。默认栏目使用上面的类型顺序，权重依次为 10、20 等。其他栏目默认权重为 100，未配置标题时使用类型标识。文档及父档案均须发布，空栏目和仅有草稿的栏目不生成页面。[配置示例](CONTENT_TEMPLATES.md#栏目与章节)
 
 ### 3.4 Knowledge 词条
 
@@ -154,13 +156,15 @@ order: 10
 | 内容 | 规范 URL（示例） |
 |---|---|
 | 项目 | `/projects/soul-embers/` |
+| 项目栏目 | `/projects/soul-embers/sections/combat-design/` |
 | 项目文档 | `/projects/soul-embers/combat-design/` |
 | 游戏 | `/research/sifu/` |
+| 游戏栏目 | `/research/sifu/sections/combat-analysis/` |
 | 游戏文档 | `/research/sifu/posture-system/` |
 | 知识 | `/knowledge/combat-design/input-buffering/` |
 | About | `/about/` |
 
-项目与研究文档的 URL 由父 slug 和文档 slug 确定，与文件子目录无关；因此同一档案的文档 slug 必须唯一。本文路径是站点逻辑路径，构建按部署 base 正确生成；GitHub 项目站点可能位于 `/levi-portfolio/`，不得输出错误的根相对链接。
+项目与研究文档的 URL 由父 slug 和文档 slug 确定，同一档案的文档 slug 必须唯一。调整文件目录、文章所属栏目或显示标题时，原文章链接继续可用。栏目页使用独立的 `sections/<slug>/` 路径。本文路径是站点逻辑路径，构建按部署 base 正确生成，例如 GitHub 项目站点可能位于 `/levi-portfolio/`。
 
 Markdown 引用：`[输入缓冲](/knowledge/combat-design/input-buffering/)`。渲染时识别站内逻辑路径并添加 base（只添加一次），保持外部链接原样。也允许同文档标题锚点。校验已发布内容的站内引用及锚点，不能指向未发布内容。删除公开词条时须处理相关链接；不生成反向引用。
 
@@ -197,3 +201,9 @@ Markdown 引用：`[输入缓冲](/knowledge/combat-design/input-buffering/)`。
 首页景观的生成提示词
 
 > Use case: stylized-concept. Create one original 16:9 raster background for a retro game-style portfolio main menu. Pixel-art mountain valley at night in a restrained phosphor-green monochrome palette: near-black pine-green sky, a sparse handful of square stars, layered jagged mountain ridges and pine silhouettes, and a quiet narrow lake with understated broken pixel reflections. Strong depth from five or six flat green value bands, crisp hand-placed pixels, no glow or gradients. Keep the upper two-thirds and especially the central region very dark and visually quiet for centered interface text. Place the legible landscape mostly in the lower third with ridges framing the lower sides. The center crop must still read as a landscape on a tall mobile screen. Bleed edge to edge as background artwork. No words, letters, logos, watermark, frame, buttons, UI, characters, or large moon.
+
+### 7.2 研究封面
+
+[VALORANT 研究封面](../content/research/valorant/assets/tactical-study.webp) 是使用内置 ImageGen 生成的原创战术示意图，描绘虚构建筑平面与移动路线。1152 × 648 的 WebP 约 32 KB。生成使用文字提示，成图无游戏标志和实机素材。[OpenAI 输出使用条款](https://openai.com/policies/terms-of-use/#content)
+
+> Use case: stylized-concept. Asset type: wide 16:9 editorial cover for a game-design research portfolio article about spatial control and coordination in tactical shooters. Create an original, fictional, abstract top-down study of a compact architectural space: a graphite architectural plan on a deep blue-black slate background, a few broad walls and intersecting corridors, and a single clean vermilion movement route connecting three small red points. Refined architectural illustration, like a carefully art-directed journal cover. Include restrained shadows, sparse muted sage grid lines, and color separation strong enough to survive a 150-pixel thumbnail. Center the important composition in the middle 75 percent, with purposeful negative space near all edges. Artwork fills the whole wide landscape frame. Use no licensed material, no reference images, no recognizably existing game map or game artwork, no UI or screenshot, no characters or gear, no emblems or logos, no lettering, labels, numbers or watermark.

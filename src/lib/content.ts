@@ -1,5 +1,6 @@
 import { parseDocument } from 'yaml';
 import type { z } from 'zod';
+import { documentTypeLabel } from './archive.ts';
 import {
   documentSchema,
   documentTypeOrder,
@@ -46,6 +47,14 @@ interface ArchivePage extends PageBase {
   kind: 'archive';
   section: 'Projects' | 'Research';
   metadata: Archive;
+  sections: string[];
+}
+
+interface ArchiveSectionPage extends PageBase {
+  kind: 'archive-section';
+  section: 'Projects' | 'Research';
+  slug: string;
+  parentPath: string;
   documents: string[];
 }
 
@@ -54,6 +63,7 @@ interface DocumentPage extends PageBase {
   section: 'Projects' | 'Research';
   metadata: Document;
   parentPath: string;
+  sectionPath: string;
 }
 
 interface KnowledgePage extends PageBase {
@@ -69,7 +79,7 @@ interface AboutPage extends PageBase {
   gamingExperience: GamingExperience[];
 }
 
-export type PublishedPage = ArchivePage | DocumentPage | KnowledgePage | AboutPage;
+export type PublishedPage = ArchivePage | ArchiveSectionPage | DocumentPage | KnowledgePage | AboutPage;
 
 export interface Content {
   pages: PublishedPage[];
@@ -206,28 +216,42 @@ function collectArchives(files: ContentFiles): PendingPage[] {
           section,
           metadata: document.metadata,
           parentPath: path,
+          sectionPath: `${path}sections/${document.metadata.type}/`,
         };
         documents.push({ page, source: documentSource, body: document.body });
       }
       if (metadata.status !== 'published') continue;
-      const order: readonly string[] = documentTypeOrder[section];
-      function group(type: string): number {
-        const index = order.indexOf(type);
-        return index < 0 ? order.length : index;
+      documents.sort(({ page: left }, { page: right }) => byOrder(left.metadata, right.metadata));
+      const byType = new Map<string, string[]>();
+      for (const { page } of documents) {
+        const { type } = page.metadata;
+        const group = byType.get(type);
+        if (group) group.push(page.path);
+        else byType.set(type, [page.path]);
       }
-      documents.sort(({ page: left }, { page: right }) => (
-        group(left.metadata.type) - group(right.metadata.type)
-        || bySlug(left.metadata.type, right.metadata.type)
-        || byOrder(left.metadata, right.metadata)
-      ));
+      const configured = new Map(metadata.sections.map((item) => [item.slug, item]));
+      const defaults: readonly string[] = documentTypeOrder[section];
+      const archiveSections = [...byType].map(([slug, documents]) => {
+        const item = configured.get(slug);
+        const index = defaults.indexOf(slug);
+        const page: ArchiveSectionPage = {
+          ...fields(`${path}sections/${slug}/`, { title: item?.title ?? documentTypeLabel(slug), tags: [] }),
+          kind: 'archive-section',
+          section,
+          slug,
+          parentPath: path,
+          documents,
+        };
+        return { slug, order: item?.order ?? (index < 0 ? 100 : (index + 1) * 10), page, source };
+      }).sort(byOrder);
       const archive: ArchivePage = {
         ...fields(path, metadata),
         kind: 'archive',
         section,
         metadata,
-        documents: documents.map(({ page }) => page.path),
+        sections: archiveSections.map(({ page }) => page.path),
       };
-      archives.push({ archive, pages: [{ page: archive, source }, ...documents] });
+      archives.push({ archive, pages: [{ page: archive, source }, ...archiveSections, ...documents] });
     }
     archives.sort((left, right) => byOrder(left.archive.metadata, right.archive.metadata));
     pending.push(...archives.flatMap(({ pages }) => pages));

@@ -69,12 +69,13 @@ export const archiveBodyMarker = 'archivefixturebodyonly';
 
 export const privateTokens = [
   'draftprojecttoken', 'draftgametoken', 'draftdocumenttoken', 'draftwordtoken', 'hiddenchildtoken',
-  'localdrafttoken',
+  'localdrafttoken', 'draftsectiontoken',
 ];
 
 export const privateRoutes = [
   '/projects/private-prototype/',
   '/research/sifu/draft-note/',
+  '/research/sifu/sections/unpublished/',
   '/research/private-game/',
   '/research/private-game/hidden-child/',
   '/knowledge/combat-design/draft-word/',
@@ -117,6 +118,12 @@ coverAlt: Local draft asset
   [visibleGame]: archive('sifu', 'SIFU Local Fixture', `cover: assets/verification-cover.png
 coverAlt: 接收输入、判断条件与执行动作的示意图
 overview: Research verification overview token
+sections:
+  - slug: art-analysis
+    title: 美术分析
+    order: 5
+  - slug: unpublished
+    title: draftsectiontoken
 status: published`),
   [visibleDocument]: document('sifu', 'posture-system', '架势与动作阶段 · 阅读样稿', `## 阅读目标
 
@@ -175,11 +182,18 @@ flowchart LR
     '![Local draft asset](../assets/draft-document.png)', { status: 'draft' }),
   'research/sifu/system/system-note.md': document('sifu', 'system-note', 'Fixture Research System',
     'Local verification fixture.', { type: 'system-analysis', order: 1 }),
+  'research/sifu/art/visual-mood.md': document('sifu', 'visual-mood', '氛围与色彩',
+    'Local verification fixture.', { type: 'art-analysis', order: 20 }),
+  'research/sifu/art/notes/materials.md': document('sifu', 'materials', '材质观察笔记',
+    'Local verification fixture.', { type: 'art-analysis', order: 10 }),
+  'research/sifu/art/unpublished-note.md': document('sifu', 'unpublished-note', 'draftsectiontoken',
+    'Local verification fixture.', { status: 'draft', type: 'unpublished' }),
   'research/sifu/assets/verification-cover.png': await readFile(new URL('./assets/reading-sequence.png', import.meta.url)),
   'research/sifu/assets/reading-states.gif': await readFile(new URL('./assets/reading-states.gif', import.meta.url)),
   'research/sifu/assets/reading-check.pdf': await readFile(new URL('./assets/reading-check.pdf', import.meta.url)),
   'research/sifu/assets/draft-document.png': png,
   'research/sifu/assets/unreferenced.png': png,
+  'research/no-cover/index.yaml': archive('no-cover', 'Fixture Research No Cover', 'status: published'),
   'research/private-game/index.yaml': archive('private-game', 'draftgametoken', 'status: draft'),
   'research/private-game/combat/hidden-child.md': document('private-game', 'hidden-child', 'hiddenchildtoken',
     '![Local hidden child asset](../assets/hidden-child.png)'),

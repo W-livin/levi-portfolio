@@ -19,22 +19,22 @@
 | HOME-04 | P0 | S3 | 同会话回主页不重复开场；直达内页或刷新内页不强制播放。 | DESIGN §4.1 | H04 | IMPLEMENTED | PASS | Edge 验证同会话从 Research 返回首页及刷新不重播，直接进入并刷新研究文档均不触发开场。 |
 | NAV-01 | P0 | S2 | 内页共享可操作顶部四栏目、Logo、真实面包屑和简洁页脚；当前项和焦点可辨。 | DESIGN §5 | H05 | IMPLEMENTED | PASS | 两种 base 核对共享链接、面包屑和页脚。Edge 实测面包屑当前项、Logo 回主菜单、跳到正文、320px 栏目折叠菜单及 Esc 焦点恢复。像素 Logo 更新后，已在线上复测同源字体及 320px 触屏返回。 |
 | THEME-01 | P0 | S2 | 内页默认深色，浅色切换跨页/刷新持久；首页固定深色；避免闪白。 | DESIGN §2 | H06,D04 | IMPLEMENTED | PASS | Edge 实测默认深色、键盘切浅色、跨页与刷新保持，记录初次内容绘制时浅色已生效。首页固定深色。文档双主题见 DOC-04；Node 测试覆盖历史页面恢复与存储不可用。 |
-| LIST-01 | P0 | S4 | Projects 与 Research 共用紧凑单列图文列表，移动端自适应。 | DESIGN §5.1 | P01 | IMPLEMENTED | PASS | 按用户反馈去除可见的索引介绍及空封面，真实封面使用 16:9 缩略图。Edge 样稿在 1440、1024、390、320px 确认横向图文、文字换行、整行链接及键盘焦点。1440px 下有封面样稿约高 109px，VALORANT 行从线上旧版约 306px 降至本地新版约 98px。 |
+| LIST-01 | P0 | S4 | Projects 与 Research 共用紧凑单列图文列表，移动端自适应。 | DESIGN §5.1 | P01 | IMPLEMENTED | PASS | 本地浏览器在 1280px 深色及 390px 深浅主题验证 VALORANT 真实封面与无图研究条目的 16:9 空框等宽等高、文字对齐、无横向溢出，两个条目均可进入档案。`npm run verify:s1` 验证两种 base 下的研究封面、占位、拆解类型及项目摘要。 |
 | LIST-02 | P1 | S4 | 按品类和设计方向筛选（确实有需求时）；不改变按档案组织的原则。 | PRODUCT §4 | P09 | NOT_STARTED | NOT_RUN | — |
-| RECORD-01 | P0 | S4 | 档案展示概览、真实元信息与分类文档索引；长文独立，缺失可选模块隐藏。 | DESIGN §5.2 | P02 | IMPLEMENTED | PASS | 两种 base 的隔离样稿验证元信息、可选模块与独立长文。Edge 对照两类档案原型，打开分组文档，核对缺项档案隐藏封面、文档、演示和链接。 |
-| RECORD-02 | P0 | S4 | 新增本地项目、游戏及所属文档自动生成路由、列表与索引，不修改模板。 | CONTENT §2–3 | P03,C01 | IMPLEMENTED | PASS | 从内容模板新增隔离的 Markdown/YAML，自动生成项目、游戏和子文档，HTTP 预览成功。修改显示标题及 order 后原链接仍有效、列表与索引随构建更新。 |
-| RECORD-03 | P0 | S4 | 手动 order 优先、相同权重稳定排序；文档按类型分组；发布状态和项目进度分离。 | CONTENT §3 | P04 | IMPLEMENTED | PASS | `npm run verify:s1` 核对两种 base 下档案与组内 order、同权 slug 排序、两种文档类型分组及独立的项目进度。 |
+| RECORD-01 | P0 | S4 | 档案展示概览、真实元信息与分类文档索引；长文独立，缺失可选模块隐藏。 | DESIGN §5.2 | P02 | IMPLEMENTED | PASS | VALORANT 的栏目入口位于整块概览下方，栏目页的章节入口使用相同全宽样式。1280px 深色和 390px 浅色实测两页横条宽均等于正文宽，无横向溢出。键盘 Enter 可进栏目，点击章节右端可进正文。 |
+| RECORD-02 | P0 | S4 | 新增本地项目、游戏及所属文档自动生成路由、列表与索引，不修改模板。 | CONTENT §2–3 | P03,C01 | IMPLEMENTED | PASS | 隔离样稿仅修改 YAML 和 Markdown，生成美术分析栏目及自命名文章，两种 base 下通过 HTTP 验证路由。仅有草稿的栏目未生成页面。 |
+| RECORD-03 | P0 | S4 | 手动 order 优先、相同权重稳定排序；文档按类型分组；发布状态和项目进度分离。 | CONTENT §3 | P04 | IMPLEMENTED | PASS | `npm run verify:s1` 在两种 base 核对栏目顺序、组内 order、同权 slug 排序、当前栏目的文章及独立的项目进度。 |
 | KNOW-01 | P0 | S6 | 知识库四一级分类、独立词条、普通超链接，无反向引用；默认 Combat Design，分类状态可刷新和返回。 | DESIGN §5.4 | P05 | IMPLEMENTED | PASS | 两种 base 核对四分类路由、空状态和项目/研究正文的知识链接。切换为紧凑索引后，Edge 在 1440、1024、390、320px 验证分类状态、刷新/返回、词条跳转、中英文名称排版和窄屏换行。 |
 | ABOUT-01 | P0 | S6 | 数据驱动单页履历，教育、技能、游戏经历、自评、职业规划、真实简历及联系入口；缺项隐藏。 | DESIGN §5.5 | P06 | IMPLEMENTED | PASS | 首批 About 使用本人确认的姓名与方向，链接到真实研究。Edge 在 390/1440px 核对显示、同源链接和缺项隐藏。六区段、联系锚点和 PDF 下载的组件验收使用隔离样稿。 |
 | TRUTH-01 | P0 | S8 | 只使用本人确认的真实作品、履历和研究；计划、推断、实测及占位性质明确。 | CONTENT §5 | P07 | IMPLEMENTED | PASS | 首批正式内容采用本人提供并确认可公开的代表研究与 About 信息。核对正文仅有获准的回合规则表格修正。未提供正式项目和词条的栏目使用空状态，模板留在 Git 忽略目录。 |
-| MEDIA-01 | P0 | S5,S8 | 图片和外链来源、许可、alt、真实可达性与协议有效；无未授权资源和伪造实机。 | CONTENT §3.6,§7 | P08,D03 | IMPLEMENTED | PASS | 首篇研究的六条 HTTPS 引用已核对，Wiki 在 Edge 打开为 HTTP 200。首批无外部嵌入素材，首页视觉与字体来源见 CONTENT。图像、PDF 和视频入口的处理已使用隔离样稿验证。 |
+| MEDIA-01 | P0 | S5,S8 | 图片和外链来源、许可、alt、真实可达性与协议有效；无未授权资源和伪造实机。 | CONTENT §3.6,§7 | P08,D03 | IMPLEMENTED | PASS | 已核对首篇研究的六条 HTTPS 引用和首批媒体入口。VALORANT 使用[原创战术示意封面](CONTENT.md#72-研究封面)。本地预览和 Pages 产物核对 alt、同源路径与图片字节，原第三方 Logo 留在忽略目录。 |
 | MEDIA-02 | P1 | S8 | 按已有真实内容增加长视频、Demo 或下载；大型媒体外置、按需加载、不自动下载。 | CONTENT §7 | P10 | NOT_STARTED | NOT_RUN | — |
-| DOC-01 | P0 | S5 | 独立文档共享三栏布局：左同级导航、中央正文、右章节目录。 | DESIGN §5.3 | D01 | IMPLEMENTED | PASS | 两种 base 的 HTTP 检查覆盖三类文档。Edge 对照文档原型量测桌面三栏，验证粘性侧栏、当前同级文档和栏目职责。 |
+| DOC-01 | P0 | S5 | 独立文档共享三栏布局：左同级导航、中央正文、右章节目录。 | DESIGN §5.3 | D01 | IMPLEMENTED | PASS | 两种 base 的 HTTP 检查覆盖三类文档和同栏目的当前项。本地浏览器验证桌面及 390px 视口显示「VALORANT / 战斗拆解」，小屏可展开，无横向溢出，面包屑可返回栏目及游戏。 |
 | DOC-02 | P0 | S5 | 标题生成目录与锚点；点击正确定位；无目录收起；左栏活动项正确。 | DESIGN §5.3 | D02 | IMPLEMENTED | PASS | Edge 实测重复中文标题的独立锚点、刷新、当前项及顶栏下方定位；无正文分节标题的样稿隐藏目录。390px 点章节后闭合目录并定位。 |
 | DOC-03 | P0 | S5 | 支持 Markdown/GFM 表格、图/GIF、代码高亮、KaTeX、Mermaid、受控视频、PDF 与外链。 | CONTENT §5 | D03 | IMPLEMENTED | PASS | Edge 样稿实测表格、PNG/GIF 解码、Shiki、KaTeX、Mermaid 图像及原生源码展开、PDF 请求和外部 HTTPS 视频入口。S9 复测 Mermaid 接近视口时渲染、浅色重绘；正式媒体由 MEDIA-01 跟踪。 |
 | DOC-04 | P0 | S5 | 深浅色正文、公式、代码、图表可读；宽表/长代码局部滚动。 | DESIGN §5.3 | D04,V02 | IMPLEMENTED | PASS | Edge 实测两种主题及 Mermaid 重绘。修正 Shiki 低对比度配色，重测含注释与标识符样稿，最低浅色 5.04:1、深色 9.23:1。320px 宽表与长代码在各自容器滚动；实际 200% 缩放无整页横向溢出。 |
-| LINK-01 | P0 | S1,S5 | 稳定 slug URL、准确锚点与知识链接；直接访问/刷新；不链接未发布内容。 | CONTENT §4 | D05,C04 | IMPLEMENTED | PASS | 两种 base 验证项目/研究到知识词条的链接、同级导航和重复标题锚点。Edge 测试文档/锚点直达与刷新；非法或未发布的目标阻止构建。正式文稿待导入后再核对。 |
-| SEARCH-01 | P0 | S7 | Pagefind 索引四栏目已发布标题、正文、摘要、英文名和标签；排除重复导航、草稿。 | ARCHITECTURE §5 | S01 | IMPLEMENTED | PASS | `npm run verify:s1` 用两种 base 的生产构建验证四栏目、摘要、英文名、标签，以及草稿、导航和搜索界面文字排除。样稿与媒体未进入正式 `dist`。 |
+| LINK-01 | P0 | S1,S5 | 稳定 slug URL、准确锚点与知识链接；直接访问/刷新；不链接未发布内容。 | CONTENT §4 | D05,C04 | IMPLEMENTED | PASS | 两种 base 的静态产物验证旧文章 URL、栏目面包屑、站内知识链接和正文锚点。非法或未发布的目标阻止构建。正式 VALORANT 文章继续使用 `/research/valorant/combat-design/`。 |
+| SEARCH-01 | P0 | S7 | Pagefind 索引四栏目已发布标题、正文、摘要、英文名和标签；排除重复导航、草稿。 | ARCHITECTURE §5 | S01 | IMPLEMENTED | PASS | `npm run verify:s1` 用两种 base 的生产构建验证「美术分析」命中栏目页、四板块文章可检索，以及草稿栏目、导航和搜索界面文字排除。 |
 | SEARCH-02 | P0 | S1,S7 | 中文、英文及混合关键词检索命中有意义结果。 | ARCHITECTURE §5 | S02 | IMPLEMENTED | PASS | `npm run verify:s1` 和 Edge 浮层均在两种 base 下命中架势、动作取消、Input Buffering、Boss 和架势 Boss。 |
 | SEARCH-03 | P0 | S7 | 全局浮层经按钮与 Ctrl/Cmd+K 打开；Esc 关闭、方向键/Enter、鼠标/触屏及焦点恢复。 | DESIGN §6 | S03 | IMPLEMENTED | PASS | Edge 两种 base 验证按钮、Ctrl/Cmd+K、输入框与结果行的 Esc、关闭按钮、触发处焦点恢复、方向键及 Enter 跳转。1024px 鼠标和 390/320px 触屏模拟可操作。 |
 | SEARCH-04 | P0 | S7 | 四板块筛选及全部选项，结果标题、摘要、路径与正确链接；处理空查询、无结果及索引失败。 | DESIGN §6 | S03,S04 | IMPLEMENTED | PASS | Edge 两种 base 验证五个筛选状态、摘要与路径、加载更多、空查询、无结果、同源结果跳转与刷新，以及索引请求 HTTP 503 的提示。正式空站显示暂无已发布内容。 |

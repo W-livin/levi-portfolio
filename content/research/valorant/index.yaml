@@ -1,8 +1,9 @@
 title: VALORANT
 slug: valorant
-description: 从战斗策划视角拆解标准 5v5 爆能器模式，讨论回合目标、地图控制、资源取舍和枪法与战术的关系。
-genre: 战术射击
-disciplines: [战斗设计, 关卡与空间]
-overview: 当前收录《战斗定位与核心体验》一章。讨论范围为标准爆能器模式与文中引用的亚海悬城案例。
+description: 从策划视角拆解标准 5v5 爆能器模式，讨论回合目标、地图控制、资源取舍和枪法与战术的关系。
+cover: assets/tactical-study.webp
+coverAlt: 原创战术示意图，红色路线连接灰色建筑平面中的三个节点
+genre: 战术射击/fps
+disciplines: [战斗设计, 系统设计]
 order: 10
 status: published

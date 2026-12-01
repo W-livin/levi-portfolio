@@ -1,5 +1,4 @@
 ---
-import { documentTypeLabel } from '../lib/archive.ts';
 import type { PublishedPage } from '../lib/content.ts';
 import { categories } from '../lib/sections.ts';
 import { withBase } from '../lib/urls.ts';
@@ -9,15 +8,15 @@ interface NavItem { path: string; title: string }
 interface Props {
   entry: Extract<PublishedPage, { kind: 'document' | 'knowledge' }>;
   parent: NavItem;
-  groups: { label?: string; items: NavItem[] }[];
+  sectionTitle?: string;
+  items: NavItem[];
 }
-const { entry, parent, groups } = Astro.props;
+const { entry, parent, sectionTitle, items } = Astro.props;
 const base = import.meta.env.BASE_URL;
-const parentLabel = { Projects: '项目档案', Research: '研究档案', Knowledge: '知识分类' }[entry.section];
 const category = entry.metadata.category;
 const categoryName = categories.find(({ slug }) => slug === category)?.description ?? category;
 const labels = [...new Set([
-  ...(entry.kind === 'document' ? [documentTypeLabel(entry.metadata.type)] : []),
+  ...(sectionTitle ? [sectionTitle] : []),
   ...(categoryName ? [categoryName] : []), ...entry.tags,
 ])];
 const { createdAt, updatedAt } = entry.metadata;
@@ -25,19 +24,16 @@ const hasToc = entry.headings.length > 0;
 ---
 <div class:list={['reader', { 'reader--with-toc': hasToc }]}>
   <details class="reader-panel reader-siblings" open data-reader-fold="(max-width: 47.99rem)" data-pagefind-ignore>
-    <summary><span>{parent.title} / {parentLabel}</span></summary>
-    <nav aria-label="同级文档">
-      {groups.map(({ label, items }) => (
-        <div class="reader-group">
-          {label && <p>{label}</p>}
-          <ul>
-            {items.map(({ path, title }) => (
-              <li><a href={withBase(path, base)} aria-current={path === entry.path ? 'page' : undefined}>{title}</a></li>
-            ))}
-          </ul>
-        </div>
-      ))}
-      <a class="reader-back" href={withBase(parent.path, base)}><span aria-hidden="true">← </span>返回{parentLabel}</a>
+    <summary><span>{parent.title} / {sectionTitle ?? '知识分类'}</span></summary>
+    <nav aria-label={sectionTitle ? `${sectionTitle}目录` : '同级文档'}>
+      <ul>
+        {items.map(({ path, title }) => (
+          <li><a href={withBase(path, base)} aria-current={path === entry.path ? 'page' : undefined}>{title}</a></li>
+        ))}
+      </ul>
+      {entry.kind === 'knowledge' && (
+        <a class="reader-back" href={withBase(parent.path, base)}><span aria-hidden="true">← </span>返回知识分类</a>
+      )}
     </nav>
   </details>
   {hasToc && (
