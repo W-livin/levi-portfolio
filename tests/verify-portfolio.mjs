@@ -172,15 +172,85 @@ export async function verifyKnowledgeAndAbout(readHtml, base) {
   for (const doc of [documentRoute, projectRoute + 'z-last/']) {
     contains(await readHtml(doc), [href(base, knowledgeRoute + '#input-basics')], 'Project and research references');
   }
+
   const about = await readHtml('/about/');
-  const profile = about.match(/<article class="about-profile">([\s\S]*?)<\/article>/u)?.[1];
-  assert.ok(profile);
-  inOrder(profile, ['本地履历样稿', '履历展示样例', '教育与技能', '教育经历示例', '原型记录示例',
-    '项目与研究', href(base, projectRoute), '游戏经历', '样例 A', '0 小时', href(base, documentRoute + '#action-steps'),
-    '样例 B', '个人自评', 'id="联络说明"', '职业规划', '简历与联系', href(base, resumeRoute)], 'Published profile');
-  assert.match(profile, /sample-resume\.pdf" download/u);
-  assert.equal(profile.match(/<section class="about-row">/gu)?.length, 6);
-  assert.doesNotMatch(profile, /class="about-avatar"|undefined|null/u);
+  const profile = about.match(
+    /<article class="about-profile">([\s\S]*?)<\/article>\s*<\/main>/u
+  )?.[1];
+
+  assert.ok(profile, 'About must contain the complete profile');
+
+  const header = profile.match(
+    /<header class="about-heading">([\s\S]*?)<\/header>/u
+  )?.[1];
+
+  assert.ok(header);
+  inOrder(header, [
+    '本地履历样稿',
+    '履历展示样例',
+    '教育经历示例',
+    href(base, resumeRoute),
+    '下载简历',
+    'href="#联络说明"'
+  ], 'Published profile header');
+
+  assert.match(header, /sample-resume\.pdf" download/u);
+
+  const rows = Array.from(
+    profile.matchAll(/<section class="about-row">([\s\S]*?)<\/section>/gu),
+    match => match[1]
+  );
+
+  assert.equal(rows.length, 6);
+
+  const headings = [
+    '教育背景',
+    '设计方向',
+    '游戏经历',
+    '项目与研究',
+    '个人自评',
+    '职业规划'
+  ];
+
+  for (const [index, heading] of headings.entries()) {
+    const title = rows[index].match(
+      /<h2\b[^>]*>([\s\S]*?)<\/h2>/u
+    )?.[1];
+    assert.ok(title?.includes(heading));
+  }
+
+  contains(rows[0], [
+    '教育经历示例',
+    '示例专业',
+    '样例学期'
+  ], 'Education');
+
+  contains(rows[1], [
+    '原型记录示例',
+    '设计文档示例'
+  ], 'Design interests');
+
+  inOrder(rows[2], [
+    '样例 A',
+    '0h',
+    href(base, documentRoute + '#action-steps'),
+    '样例 B'
+  ], 'Game experience');
+
+  contains(rows[3], [
+    href(base, projectRoute),
+    href(base, gameRoute)
+  ], 'Portfolio links');
+
+  contains(rows[4], [
+    'id="联络说明"'
+  ], 'Self-assessment');
+
+  assert.doesNotMatch(
+    profile,
+    /class="about-avatar"|undefined|null/u
+  );
+
   const footer = system.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/u)?.[1];
   contains(footer, [href(base, '/about/#联络说明')], 'About fragment contact from an inner page');
 }
