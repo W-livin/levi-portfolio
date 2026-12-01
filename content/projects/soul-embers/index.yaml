@@ -1,0 +1,22 @@
+title: 魂火余烬
+slug: soul-embers
+description: 以身体构筑为核心的 3/4 俯视角动作冒险游戏。通过定向部位攻击、骨骼装配与魂火成长，重建身体并探索连通式冥界。
+cover: assets/cover.png
+coverAlt: 魂火余烬游戏概念封面
+genre: 3D 动作冒险 / 身体构筑 / 箱庭探索
+disciplines:
+- 战斗策划
+- 系统策划
+- 关卡设计
+tools:
+- Unity
+roles:
+- 游戏设计
+projectStatus: concept
+overview: 玩家从寄宿微弱魂火的骷髅头开始，通过魂击与骨击取得不同资源，以六个独立身体模块构筑战斗及探索能力。项目以单人开发、PC 平台、6–10 小时首次主线通关为设计基准。当前公开内容为游戏设计稿，不代表所有机制均已实现。
+sections:
+- slug: design-document
+  title: 游戏设计总案（GDD）
+  order: 10
+order: 10
+status: published
