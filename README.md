@@ -6,6 +6,8 @@
 
 使用 Node.js 22.12 或更新的受支持 LTS 版本。
 
+全站包含《序间》试玩，类型与内容检查及生产构建需要通过 `LEVI_INTERLOCK_DEMO_DIR` 指向解包后的固定网页发行包。发行包获取与校验步骤见 [部署说明](docs/DEPLOYMENT.md#序间网页试玩包)。
+
 ```powershell
 npm ci
 npm run dev
@@ -18,6 +20,8 @@ npm run preview
 `npm run build` 校验内容，以 Astro 生成 `dist/` 并建立 Pagefind 索引。`npm run verify:s1` 使用系统临时内容目录、被 Git 忽略的 `.astro/` 临时产物和环回端口，验证根路径、GitHub Pages 子路径、内容与搜索。测试数据不会写入 `content/` 或 `dist/`。正式站点的 base 由 `LEVI_SITE_BASE` 配置，默认为 `/`，项目站点可设为 `/levi-portfolio/`。正式站点地址确认后可配置 `LEVI_SITE_URL`。
 
 运行 `npm run preview:sample` 可预览阅读样稿、四类知识索引和履历样稿。命令打印三个直达链接，Ctrl+C 关闭预览。样稿和下载用的示例 PDF 在独立临时目录构建。
+
+运行 `npm run preview:interlock` 可打开隔离的生产预览，核对《序间》项目档案、GDD、美术和试玩。游戏的静态资源在生产构建阶段写入，试玩请使用生产预览。
 
 搜索依赖生产构建生成的 Pagefind 索引。可在 `npm run preview` 或 `npm run preview:sample` 的内页点击顶栏搜索，或按 Ctrl/Cmd+K。正式内容为空时，搜索会提示暂无已发布内容。
 

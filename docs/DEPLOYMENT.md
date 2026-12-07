@@ -8,6 +8,27 @@
 
 首次成功后，从 Actions 的部署记录打开正式 HTTPS 地址，检查首页、四栏目、长文直达和刷新、404 状态、页面标题和描述、canonical、图片、搜索和结果跳转。记录成功部署对应的提交 SHA。另在可获得的中国大陆无代理宽带与移动网络实际访问，记录时间、网络类型和可达性。未取得实测环境时，在需求矩阵保留阻塞状态。
 
+### 序间网页试玩包
+
+Pages 工作流从现有仓库的 `interlock-web-2026-12-07` 发行版下载 `interlock-web.tar.gz`，按 `scripts/interlock-web.sha256` 校验，再解包给 `npm run check` 与 `npm run build`。包内是游戏普通生产版的 HTML 和资源。本地 PowerShell 可用同一发行包验证。
+
+```powershell
+$interlockPackageDir = New-Item -ItemType Directory -Force .astro/interlock-web
+gh release download interlock-web-2026-12-07 --pattern interlock-web.tar.gz --dir $interlockPackageDir.FullName
+if ($LASTEXITCODE -ne 0) { throw 'Unable to download the Interlock release' }
+$interlockPackage = Join-Path $interlockPackageDir.FullName 'interlock-web.tar.gz'
+$interlockDigest = (Get-Content scripts/interlock-web.sha256 -Raw).Trim().Split(' ')[0]
+if ((Get-FileHash -Algorithm SHA256 -LiteralPath $interlockPackage).Hash -ne $interlockDigest) { throw 'Invalid Interlock release checksum' }
+tar -xzf $interlockPackage -C $interlockPackageDir.FullName
+if ($LASTEXITCODE -ne 0) { throw 'Unable to unpack the Interlock release' }
+$env:LEVI_INTERLOCK_DEMO_DIR = $interlockPackageDir.FullName
+npm run check
+npm run build
+npm run preview
+```
+
+更新试玩时使用新的发行标签和校验值，按根路径与 GitHub Pages 子路径复测。所引用的旧发布包保留供旧提交重建与回滚。
+
 ## 回滚
 
 - B03 可在已有一次成功发布后验收。经授权，在 Actions 的 `main` 工作流手动勾选 `verify_failure_protection` 运行一次。预期构建检查在上传前失败，部署任务被跳过。核对最新成功部署的 ID 与 SHA、主页和代表性子页，并记录失败运行链接。此选项默认关闭。

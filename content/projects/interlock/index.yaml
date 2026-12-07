@@ -1,0 +1,31 @@
+title: 序间
+englishTitle: INTERLOCK
+slug: interlock
+description: 滑动能首尾循环的行列，接通青铜金线、拼合玉器、重组织锦纹样。
+overview: 从一条断开的金线学会回卷，再用同一种操作读出对称、重复与墨色次序。六章共 52 关，网页版支持触屏和键盘。
+cover: assets/interlock-logo.png
+coverAlt: 序间游戏 Logo，朱红藏印与手绘黑色字标并排
+genre: 机关解谜
+disciplines: [机制设计, 关卡设计]
+tools: [TypeScript, React, SVG]
+roles: [游戏设计]
+projectStatus: prototype
+sections:
+  - slug: design-document
+    title: 完整 GDD
+    order: 10
+  - slug: art-direction
+    title: 美术与实机
+    order: 20
+links:
+  - label: 立即试玩
+    url: /demos/interlock/
+    kind: demo
+    placement: overview
+  - label: 阅读 GDD
+    url: /projects/interlock/design-document/
+    kind: reference
+    placement: overview
+tags: [序间, INTERLOCK, 条带解谜, 纹样修复]
+order: 5
+status: published

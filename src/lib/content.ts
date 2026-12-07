@@ -89,6 +89,7 @@ export interface Content {
 interface ContentOptions {
   root: string;
   base: string;
+  standalonePaths?: readonly string[];
 }
 
 interface PendingPage {
@@ -346,10 +347,12 @@ function markdownFailure(source: ContentSource, operation: '解析' | '渲染', 
   return fail(source, `Markdown ${operation}失败（${reason}）`);
 }
 
-export async function loadContent({ root, base }: ContentOptions): Promise<Content> {
+export async function loadContent({ root, base, standalonePaths = [] }: ContentOptions): Promise<Content> {
   const files = new ContentFiles(root);
   const pending = [...collectArchives(files), ...collectKnowledge(files), ...collectAbout(files)];
-  const routes = new Map<string, ReadonlySet<string>>(staticPaths.map((path) => [path, new Set()]));
+  const routes = new Map<string, ReadonlySet<string>>(
+    [...staticPaths, ...standalonePaths].map((path) => [path, new Set()]),
+  );
 
   for (const { page, source, body } of pending) {
     if (routes.has(page.path) && page.kind !== 'profile') fail(source, '重复 slug 或路由');

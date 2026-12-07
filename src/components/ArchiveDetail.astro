@@ -22,8 +22,10 @@ const facts = [
 
 const demoKinds = new Set(['video', 'demo', 'download']);
 const links = metadata.links ?? [];
-const demos = links.filter(({ kind }) => demoKinds.has(kind));
-const references = links.filter(({ kind }) => !demoKinds.has(kind));
+const shortcuts = links.filter((link) => 'placement' in link && link.placement === 'overview');
+const resources = links.filter((link) => !shortcuts.includes(link));
+const demos = resources.filter(({ kind }) => demoKinds.has(kind));
+const references = resources.filter(({ kind }) => !demoKinds.has(kind));
 ---
 
 <article class="archive-detail">
@@ -43,6 +45,13 @@ const references = links.filter(({ kind }) => !demoKinds.has(kind));
       {englishTitle && englishTitle !== title && <p class="archive-overview__meta">{englishTitle}</p>}
       <p class="archive-overview__summary" data-pagefind-meta="description">{metadata.description}</p>
       {metadata.overview && <p>{metadata.overview}</p>}
+      {shortcuts.length > 0 && (
+        <ul class="archive-actions">
+          {shortcuts.map(({ kind, label, url }) => (
+            <li><a class:list={{ 'archive-action--demo': kind === 'demo' }} href={url}>{label}</a></li>
+          ))}
+        </ul>
+      )}
       <dl class="archive-metadata">
         {facts.map(({ label, value, date }) => value && (
           <div>

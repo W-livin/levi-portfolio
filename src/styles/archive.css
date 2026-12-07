@@ -5,6 +5,7 @@
 
 .archive-list,
 .document-index ul,
+.archive-actions,
 .archive-resource-list {
   margin: 0;
   padding: 0;
@@ -114,6 +115,35 @@
   max-inline-size: 37rem;
   font-size: 1.0625rem;
   text-wrap: pretty;
+}
+
+.archive-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-block-start: 1rem;
+}
+
+.archive-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+}
+
+.archive-actions .archive-action--demo {
+  padding-inline: 0.875rem;
+  border: 1px solid var(--accent);
+  border-radius: 2px;
+  background: var(--accent);
+  color: var(--background);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.archive-actions .archive-action--demo:is(:hover, :focus-visible) {
+  background: var(--surface);
+  color: var(--accent);
 }
 
 .archive-metadata {

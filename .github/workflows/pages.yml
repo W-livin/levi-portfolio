@@ -35,8 +35,17 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - run: npm run check
       - run: npm run verify:s1
+      - name: Prepare the Interlock web demo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bundle_dir="$(mktemp -d)"
+          gh release download interlock-web-2026-12-07 --repo "$GITHUB_REPOSITORY" --pattern interlock-web.tar.gz --dir "$bundle_dir"
+          (cd "$bundle_dir" && sha256sum -c "$GITHUB_WORKSPACE/scripts/interlock-web.sha256")
+          tar -xzf "$bundle_dir/interlock-web.tar.gz" -C "$bundle_dir"
+          echo "LEVI_INTERLOCK_DEMO_DIR=$bundle_dir" >> "$GITHUB_ENV"
+      - run: npm run check
       - name: Read GitHub Pages settings
         id: pages
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

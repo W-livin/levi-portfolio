@@ -1,10 +1,11 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
+import { copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadContent } from '../src/lib/content.ts';
-import { normalizeBase } from '../src/lib/urls.ts';
+import { interlockDemoPath, standalonePaths } from '../src/lib/standalone.ts';
+import { normalizeBase, withBase } from '../src/lib/urls.ts';
 
 const projectDir = fileURLToPath(new URL('../', import.meta.url));
 const cli = process.argv.slice(2);
@@ -58,15 +59,53 @@ function runPackageBin(name, args) {
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
 
+const base = normalizeBase(env.LEVI_SITE_BASE);
+const demoDirectory = env.LEVI_INTERLOCK_DEMO_DIR;
 const content = await loadContent({
   root: env.LEVI_S1_CONTENT ?? join(projectDir, 'content'),
-  base: normalizeBase(env.LEVI_SITE_BASE),
+  base,
+  standalonePaths: standalonePaths(demoDirectory),
 });
+const demoLinked = content.pages.some((page) => page.kind === 'archive' && page.metadata.links?.some(
+  ({ kind, url }) => kind === 'demo' && url === withBase(interlockDemoPath, base),
+));
+if (demoDirectory && !demoLinked) {
+  throw new Error('The Interlock demo package must have a published project demo link.');
+}
+let demoAssets = [];
+if (demoLinked) {
+  const entry = join(demoDirectory, 'index.html');
+  const assets = join(demoDirectory, 'assets');
+  const notices = join(demoDirectory, 'third-party-notices.txt');
+  if (!lstatSync(entry).isFile() || !lstatSync(assets).isDirectory() || !lstatSync(notices).isFile()) {
+    throw new Error('The Interlock demo requires index.html, assets, and third-party-notices.txt.');
+  }
+  demoAssets = readdirSync(assets, { withFileTypes: true });
+  if (demoAssets.some((asset) => !asset.isFile() || !/^[\w-]+\.(?:js|css|webp)$/i.test(asset.name))) {
+    throw new Error('Unexpected files in the Interlock demo assets directory.');
+  }
+  const references = [...readFileSync(entry, 'utf8').matchAll(/(?:src|href)="\.\/assets\/([\w.-]+)"/g)];
+  if (!references.some((match) => match[1].endsWith('.js')) ||
+      references.some((match) => !demoAssets.some(({ name }) => name === match[1]))) {
+    throw new Error('The Interlock demo entry must reference existing relative assets.');
+  }
+}
 runPackageBin('astro', ['build']);
 if (content.pages.length) {
   runPackageBin('pagefind', ['--site', outDir]);
 } else {
   console.log('Pagefind skipped: no published content to index.');
+}
+
+if (demoLinked) {
+  // Add the standalone game after indexing so only the portfolio pages are searchable.
+  const destination = join(outDir, interlockDemoPath.slice(1));
+  mkdirSync(join(destination, 'assets'), { recursive: true });
+  copyFileSync(join(demoDirectory, 'index.html'), join(destination, 'index.html'));
+  copyFileSync(join(demoDirectory, 'third-party-notices.txt'), join(destination, 'third-party-notices.txt'));
+  for (const { name } of demoAssets) {
+    copyFileSync(join(demoDirectory, 'assets', name), join(destination, 'assets', name));
+  }
 }
 
 for (const route of ['', 'projects', 'research', 'knowledge', 'about']) {

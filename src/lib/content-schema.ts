@@ -11,6 +11,7 @@ const keywords = z.array(text).default([]);
 const localFile = text;
 const link = z.strictObject({ label: text, url: text, kind: text });
 const links = z.array(link).optional();
+const projectLinks = z.array(link.extend({ placement: z.literal('overview').optional() })).optional();
 
 const archiveSections = z.array(z.strictObject({
   slug,
@@ -43,6 +44,7 @@ const archiveFields = {
 
 export const projectSchema = z.strictObject({
   ...archiveFields,
+  links: projectLinks,
   tools: z.array(text).optional(),
   roles: z.array(text),
   projectStatus: z.enum(['concept', 'prototype', 'in-development', 'completed']),
