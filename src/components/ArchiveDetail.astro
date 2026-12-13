@@ -1,6 +1,8 @@
 ---
 import { projectStages, type ArchiveRecord } from '../lib/archive.ts';
+import { tidalVideo } from '../lib/standalone.ts';
 import DocumentIndex from './DocumentIndex.astro';
+import ProjectVideo from './ProjectVideo.astro';
 
 interface Props {
   record: ArchiveRecord;
@@ -9,6 +11,8 @@ interface Props {
 const { archive, sections } = Astro.props.record;
 const { metadata, title, englishTitle, tags } = archive;
 const project = 'projectStatus' in metadata ? metadata : undefined;
+const video = archive.path === tidalVideo.project && process.env.LEVI_INCLUDE_TIDAL_VIDEO === '1'
+  ? tidalVideo : undefined;
 const facts = [
   { label: '品类', value: metadata.genre },
   { label: '设计方向', value: project?.disciplines.join(' · ') },
@@ -29,8 +33,10 @@ const references = resources.filter(({ kind }) => !demoKinds.has(kind));
 ---
 
 <article class="archive-detail">
-  <div class:list={['archive-overview', { 'archive-overview--split': metadata.cover }]}>
-    {metadata.cover && (
+  <div class:list={['archive-overview', { 'archive-overview--split': metadata.cover, 'archive-overview--video': video }]}>
+    {metadata.cover && video ? (
+      <ProjectVideo video={video} title={title} poster={metadata.cover} alt={metadata.coverAlt ?? title} />
+    ) : metadata.cover && (
       <img
         class="archive-cover"
         src={metadata.cover}

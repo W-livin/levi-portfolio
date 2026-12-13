@@ -1,13 +1,27 @@
-title: Tidal Archive
+title: 潮汐档案
+englishTitle: Tidal Archive
 slug: tidal-archive
-description: 等距视角动作 Roguelite。玩家在海底城的攻防间隙收集回声，调整站位，让上一击再次命中。
+description: 精准闪避攒下回声，用它强化连斩的最后一刀，或留影脱身。
+overview: 潜入失声的海底城，穿过水门选择路线，用刻印改变六把武器的打法。2026 年 12 月 13 日开发版已可通关四区，武器实验室提供四套短刃预设。
 cover: assets/cover.webp
-coverAlt: 覆有藤壶的青铜弧片围成潮纹徽记，中央水滴中翻卷着白色浪花
-genre: 等距动作 Roguelite
+coverAlt: 《潮汐档案》游戏主菜单，档案员站在断桥尽头，仰望水下的青铜报潮钟
+genre: 俯视动作 Roguelite
 disciplines: [战斗设计, 武器设计]
 tools: [Godot, GDScript]
 roles: []
 projectStatus: in-development
-overview: 玩家从退潮档案馆出发，穿过四个城区，寻找失声海底城留下的记忆。精准闪避积攒的回声能让上一击延迟复现。六把武器决定攻击轨迹，局内刻印改变复现的位置、时机和代价；带回档案馆的记忆则解锁下一次下潜可用的武器与能力。
+links:
+  - label: 游戏设计
+    url: /projects/tidal-archive/echo-combat/
+    kind: reference
+    placement: overview
+  - label: 战斗配置
+    url: /projects/tidal-archive/combat-config/
+    kind: reference
+    placement: overview
+  - label: 试玩与进度
+    url: /projects/tidal-archive/echo-combat/#试玩指南
+    kind: reference
+    placement: overview
 order: 10
 status: published

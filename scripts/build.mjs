@@ -1,10 +1,11 @@
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { copyFileSync, createReadStream, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadContent } from '../src/lib/content.ts';
-import { interlockDemoPath, standalonePaths } from '../src/lib/standalone.ts';
+import { interlockDemoPath, standalonePaths, tidalDemo, tidalVideo } from '../src/lib/standalone.ts';
 import { normalizeBase, withBase } from '../src/lib/urls.ts';
 
 const projectDir = fileURLToPath(new URL('../', import.meta.url));
@@ -90,6 +91,24 @@ if (demoLinked) {
     throw new Error('The Interlock demo entry must reference existing relative assets.');
   }
 }
+// Keep release assets out of Git, fixture builds and Pagefind. Only expose verified files.
+const releases = [
+  { asset: tidalDemo, source: env.LEVI_TIDAL_DEMO_ZIP, flag: 'LEVI_INCLUDE_TIDAL' },
+  { asset: tidalVideo, source: env.LEVI_TIDAL_VIDEO, flag: 'LEVI_INCLUDE_TIDAL_VIDEO' },
+];
+for (const { asset, source, flag } of releases) {
+  delete env[flag];
+  if (cli.length || !source) continue;
+  if (!content.pages.some((page) => page.kind === 'archive' && page.path === asset.project)) {
+    throw new Error(`Missing published project for ${asset.path}`);
+  }
+  const hash = createHash('sha256');
+  for await (const chunk of createReadStream(source)) hash.update(chunk);
+  if (hash.digest('hex') !== asset.sha256) {
+    throw new Error(`Unexpected SHA-256 for ${asset.path}. Check the release version.`);
+  }
+  env[flag] = '1';
+}
 runPackageBin('astro', ['build']);
 if (content.pages.length) {
   runPackageBin('pagefind', ['--site', outDir]);
@@ -106,6 +125,13 @@ if (demoLinked) {
   for (const { name } of demoAssets) {
     copyFileSync(join(demoDirectory, 'assets', name), join(destination, 'assets', name));
   }
+}
+
+for (const { asset, source, flag } of releases) {
+  if (!env[flag]) continue;
+  const destination = join(outDir, asset.path.slice(1));
+  mkdirSync(dirname(destination), { recursive: true });
+  copyFileSync(source, destination);
 }
 
 for (const route of ['', 'projects', 'research', 'knowledge', 'about']) {

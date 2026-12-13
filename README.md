@@ -23,6 +23,10 @@ npm run preview
 
 运行 `npm run preview:interlock` 可打开隔离的生产预览，核对《序间》项目档案、GDD、美术和试玩。游戏的静态资源在生产构建阶段写入，试玩请使用生产预览。
 
+《潮汐档案》在 Pages 构建时从 [GitHub Release](https://github.com/W-livin/levi-portfolio/releases/tag/tidal-archive-video-2026-12-13) 获取实机视频。要预览播放器，请将 `LEVI_TIDAL_VIDEO` 设为仓库外 `TidalArchive-Levi-Web.mp4` 的绝对路径，运行 `npm run build` 和 `npm run preview`。未设置时显示静态封面。章节与文件摘要见 [standalone.ts](src/lib/standalone.ts)。
+
+《潮汐档案》的 Windows Demo 是独立的可选下载。仅本地预览下载入口时，将 `LEVI_TIDAL_DEMO_ZIP` 设为仓库外的 `TidalArchive-20261213-windows-x64.zip` 绝对路径。两份文件分别校验 SHA-256，在 Pagefind 索引完成后复制。常规 Pages 工作流只提供视频，隐藏下载按钮。
+
 搜索依赖生产构建生成的 Pagefind 索引。可在 `npm run preview` 或 `npm run preview:sample` 的内页点击顶栏搜索，或按 Ctrl/Cmd+K。正式内容为空时，搜索会提示暂无已发布内容。
 
 ## 本地内容维护

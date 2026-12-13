@@ -45,6 +45,13 @@ jobs:
           (cd "$bundle_dir" && sha256sum -c "$GITHUB_WORKSPACE/scripts/interlock-web.sha256")
           tar -xzf "$bundle_dir/interlock-web.tar.gz" -C "$bundle_dir"
           echo "LEVI_INTERLOCK_DEMO_DIR=$bundle_dir" >> "$GITHUB_ENV"
+      - name: Prepare the Tidal Archive gameplay video
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          video_dir="$(mktemp -d)"
+          gh release download tidal-archive-video-2026-12-13 --repo "$GITHUB_REPOSITORY" --pattern TidalArchive-Levi-Web.mp4 --dir "$video_dir"
+          echo "LEVI_TIDAL_VIDEO=$video_dir/TidalArchive-Levi-Web.mp4" >> "$GITHUB_ENV"
       - run: npm run check
       - name: Read GitHub Pages settings
         id: pages

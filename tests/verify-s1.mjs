@@ -277,6 +277,21 @@ async function withFixtureBuilds(previewOnly) {
 if (process.argv[2] === '--production') {
   await verifyProductionHasNoFixtures(join(project, 'dist'));
   console.log('Normal dist excludes the verification content and media');
+  if (process.env.LEVI_TIDAL_VIDEO) {
+    const { tidalVideo } = await import('../src/lib/standalone.ts');
+    const { normalizeBase, withBase } = await import('../src/lib/urls.ts');
+    const html = await readFile(join(project, 'dist', tidalVideo.project, 'index.html'), 'utf8');
+    const url = withBase(tidalVideo.path, normalizeBase(process.env.LEVI_SITE_BASE));
+    assert.match(html, /<video\b[^>]*preload="none"/u);
+    assert.doesNotMatch(html, /<video\b[^>]*\bautoplay\b/u);
+    assert.ok(html.includes(`href="${url}"`), 'The poster must link to the same-origin video');
+    for (const { seconds } of tidalVideo.chapters) {
+      assert.ok(html.includes(`href="${url}#t=${seconds}"`), `Missing video chapter at ${seconds}s`);
+    }
+    const { stat } = await import('node:fs/promises');
+    assert.equal((await stat(join(project, 'dist', tidalVideo.path))).size, (await stat(process.env.LEVI_TIDAL_VIDEO)).size);
+    console.log('Tidal Archive video, player and chapter URLs verified');
+  }
 } else {
   await withFixtureBuilds(['--preview-documents', '--preview-sample'].includes(process.argv[2]));
 }

@@ -90,4 +90,12 @@ S3 和 S4 可在共享框架完成后并行推进，但不要为并行任务创�
 
 试玩接入复用现成普通生产包，保留原型阶段标注。GitHub Actions 下载仓库固定版本 `interlock-web-2026-12-07`，按 SHA-256 校验。构建先校验内容及试玩入口，在 Pagefind 索引结束后再写入试玩 HTML、资源和第三方许可。发布包约 1.13 MB，包含按需资源。
 
-本地验收与待发布检查见 [REQUIREMENTS](REQUIREMENTS.md)。
+2026-12-07，《序间》已通过 GitHub Actions 部署，发布提交 `f450377`。大陆 Wi‑Fi 无代理验证通过，移动数据网络待测。验收范围和证据见 [REQUIREMENTS](REQUIREMENTS.md)。[正式项目档案](https://w-livin.github.io/levi-portfolio/projects/interlock/) · [部署记录](https://github.com/W-livin/levi-portfolio/actions/runs/47758231868)
+
+## 8. 《潮汐档案》项目更新
+
+2026-12-13，S8 本地更新。保留 `/projects/tidal-archive/echo-combat/`，将玩法、实机、试玩与进度放在总案，在同一栏目新增[战斗配置](../content/projects/tidal-archive/combat-config.md)。封面和六张正文图来自当日工作区重新导出的 Windows Demo，含斜向转身调整和「回笔」985 毫秒前摇。实机图由脚本控制场景与输入，未使用旧包或概念图代替实机。
+
+项目页用主菜单作封面，点击播放 2 分 42 秒的实机演示，可直接跳至小关、Boss 战和资产工作台。演示保留两段玩家操作的完整战斗，并在工作台对比「回笔」的两版前摇。Pages 构建从固定版本的 GitHub Release 读取视频，核对 SHA-256 后随站提供。Windows 试玩包仅供本地预览。
+
+[本地构建说明](../README.md#本地开发) · [验收记录](REQUIREMENTS.md)
