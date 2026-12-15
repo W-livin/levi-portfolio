@@ -284,9 +284,16 @@ if (process.argv[2] === '--production') {
     const html = await readFile(join(project, 'dist', clockOutDemo.project, 'index.html'), 'utf8');
     assert.ok(html.includes(`href="${withBase(clockOutDemo.route, base)}"`), 'Missing Clock Out demo link');
     assert.ok(html.includes(`href="${withBase(clockOutDemo.project + 'design-document/', base)}"`), 'Missing Clock Out design link');
-    const game = await readFile(join(project, 'dist', clockOutDemo.path));
-    assert.ok(game.equals(await readFile(process.env.LEVI_CLOCK_OUT_DEMO)), 'Clock Out demo differs from its release');
-    console.log('Clock Out project links and game file verified');
+    const { clockOutFiles } = await import('../scripts/clock-out.mjs');
+    const files = await clockOutFiles(await readFile(process.env.LEVI_CLOCK_OUT_DEMO, 'utf8'));
+    for (const [name, bytes] of files) {
+      const published = await readFile(join(project, 'dist', clockOutDemo.route, name));
+      assert.ok(published.equals(bytes), 'Unexpected Clock Out output: ' + name);
+    }
+    const game = files.get('index.html').toString('utf8');
+    assert.ok(game.length < 500000 && !game.includes(';base64,'), 'Clock Out art must load on demand');
+    assert.ok(game.includes('window.inlineArt={') && game.includes('准点下班！4.3.2'));
+    console.log('Clock Out project links, game entry and artwork verified');
   }
   if (process.env.LEVI_TIDAL_VIDEO) {
     const { tidalVideo } = await import('../src/lib/standalone.ts');

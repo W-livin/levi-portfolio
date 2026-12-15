@@ -1,12 +1,13 @@
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFileSync, createReadStream, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
+import { copyFileSync, createReadStream, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadContent } from '../src/lib/content.ts';
 import { clockOutDemo, interlockDemoPath, standalonePaths, tidalDemo, tidalVideo } from '../src/lib/standalone.ts';
 import { normalizeBase, withBase } from '../src/lib/urls.ts';
+import { clockOutFiles } from './clock-out.mjs';
 
 const projectDir = fileURLToPath(new URL('../', import.meta.url));
 const cli = process.argv.slice(2);
@@ -131,6 +132,15 @@ if (demoLinked) {
 for (const { asset, source, flag } of releases) {
   if (!env[flag]) continue;
   const destination = join(outDir, asset.path.slice(1));
+  if (asset === clockOutDemo) {
+    const directory = dirname(destination);
+    mkdirSync(join(directory, 'assets'), { recursive: true });
+    const files = await clockOutFiles(readFileSync(source, 'utf8'));
+    for (const [name, bytes] of files) {
+      writeFileSync(join(directory, name), bytes);
+    }
+    continue;
+  }
   mkdirSync(dirname(destination), { recursive: true });
   copyFileSync(source, destination);
 }

@@ -14,7 +14,7 @@
 
 #### 准点下班！网页试玩包
 
-项目档案与策划案均可进入 `/demos/clock-out/`。Pages 从固定发行版取得 4.3.2 的单文件 HTML，构建时按 [standalone.ts](../src/lib/standalone.ts) 中的 SHA-256 校验，生成搜索索引后再复制到试玩目录。文件含游戏图像、字体及许可。更新游戏时同步更新发行标签、文件名和摘要。
+项目档案与策划案均可进入 `/demos/clock-out/`。Pages 从固定发行版取得 4.3.2 的单文件 HTML，构建时按 [standalone.ts](../src/lib/standalone.ts) 中的 SHA-256 校验。生成搜索索引后，[网页打包脚本](../scripts/clock-out.mjs) 将内嵌图片和字体拆分到试玩目录，办公室背景图转为 WebP，其余资源保留原始字节和字体许可。浏览器按需加载。更新游戏时同步更新发行标签、文件名和摘要，并核对离线版的资源格式。
 
 ```powershell
 $clockOutDir = New-Item -ItemType Directory -Force .astro/clock-out-web
