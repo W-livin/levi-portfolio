@@ -90,6 +90,8 @@ content/
 
 ### 3.3 Document 通用文档（Markdown）
 
+长文拆章时，各章使用相同的 `type`，并以 `order` 排序。`chapterGroup` 可为连续章节设置篇名，供左栏和栏目索引分组。若第一章沿用原文地址，可给每章填写旧标题的 `previousAnchor`（不含 #），使原章节书签跳转至新页面。
+
 ```yaml
 ---
 title: 架势系统设计研究

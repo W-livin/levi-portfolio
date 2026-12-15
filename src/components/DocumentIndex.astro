@@ -2,7 +2,7 @@
 import { withBase } from '../lib/urls.ts';
 
 interface Props {
-  items: { title: string; path: string }[];
+  items: { title: string; path: string; chapterGroup?: string }[];
   label: string;
 }
 
@@ -13,8 +13,10 @@ const base = import.meta.env.BASE_URL;
 {items.length > 0 && (
   <nav class="document-index" aria-label={label} data-pagefind-ignore>
     <ul>
-      {items.map(({ title, path }) => (
+      {items.map(({ title, path, chapterGroup }, index) => (
         <li>
+          {chapterGroup && items[index - 1]?.chapterGroup !== chapterGroup &&
+            <h2 class="chapter-group">{chapterGroup}</h2>}
           <a class="document-entry" href={withBase(path, base)}>
             <strong>{title}</strong>
             <span aria-hidden="true">›</span>

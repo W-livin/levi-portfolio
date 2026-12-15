@@ -3,6 +3,12 @@
   color: var(--muted);
 }
 
+.chapter-group {
+  margin: 1.5rem 0 0.625rem;
+  font-size: 1.125rem;
+  color: var(--text);
+}
+
 .archive-list,
 .document-index ul,
 .archive-actions,

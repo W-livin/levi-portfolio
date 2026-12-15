@@ -18,6 +18,8 @@ import 'katex/dist/katex.min.css';
 interface Summary {
   path: string;
   title: string;
+  chapterGroup?: string;
+  previousAnchor?: string;
   description?: string;
   englishTitle?: string;
 }
@@ -44,7 +46,13 @@ export const getStaticPaths = (async () => {
   const { pages } = await getSiteContent();
   const existing = new Map(pages.map((page) => [page.path, page]));
   const routes = new Map<string, Route>();
-  const summary = ({ path, title, englishTitle, description }: PublishedPage): Summary => ({ path, title, englishTitle, description });
+  const summary = (page: PublishedPage): Summary => ({
+    path: page.path, title: page.title, englishTitle: page.englishTitle, description: page.description,
+    ...(page.kind === 'document' && {
+      chapterGroup: page.metadata.chapterGroup,
+      previousAnchor: page.metadata.previousAnchor,
+    }),
+  });
   const knowledgeIndexes = categories.map((category) => ({
     category,
     entries: pages.filter((page) => page.kind === 'knowledge' && page.metadata.category === category.slug).map(summary),
@@ -94,6 +102,7 @@ export const getStaticPaths = (async () => {
     } else if (page.kind === 'document') {
       const record = archives.get(page.parentPath)!;
       const archiveSection = existing.get(page.sectionPath) as ArchiveSectionPage;
+      if (page.metadata.chapterGroup) title = `${page.title} · ${record.archive.title}`;
       reader = {
         parent: summary(record.archive),
         sectionTitle: archiveSection.title,

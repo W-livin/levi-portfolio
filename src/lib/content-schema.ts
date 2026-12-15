@@ -68,6 +68,8 @@ export const documentSchema = z.strictObject({
   description: text,
   owner: slug,
   type: slug,
+  chapterGroup: text.optional(),
+  previousAnchor: text.optional(),
   category: slug.optional(),
   createdAt: z.iso.date().optional(),
   updatedAt: z.iso.date().optional(),
