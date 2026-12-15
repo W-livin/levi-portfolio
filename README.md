@@ -6,7 +6,7 @@
 
 使用 Node.js 22.12 或更新的受支持 LTS 版本。
 
-全站包含《序间》试玩，类型与内容检查及生产构建需要通过 `LEVI_INTERLOCK_DEMO_DIR` 指向解包后的固定网页发行包。发行包获取与校验步骤见 [部署说明](docs/DEPLOYMENT.md#序间网页试玩包)。
+全站提供两款网页试玩。检查和构建前，请按[部署说明](docs/DEPLOYMENT.md#网页试玩包)设置 `LEVI_INTERLOCK_DEMO_DIR` 和 `LEVI_CLOCK_OUT_DEMO`，分别指向《序间》解包目录和《准点下班！》4.3.2 单文件版。两款游戏均在搜索索引完成后写入站点，点击「立即试玩」才会加载。
 
 ```powershell
 npm ci

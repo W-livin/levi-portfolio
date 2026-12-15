@@ -8,7 +8,24 @@
 
 首次成功后，从 Actions 的部署记录打开正式 HTTPS 地址，检查首页、四栏目、长文直达和刷新、404 状态、页面标题和描述、canonical、图片、搜索和结果跳转。记录成功部署对应的提交 SHA。另在可获得的中国大陆无代理宽带与移动网络实际访问，记录时间、网络类型和可达性。未取得实测环境时，在需求矩阵保留阻塞状态。
 
-### 序间网页试玩包
+### 网页试玩包
+
+全站构建须准备下列两个发行包。单独预览《序间》仍可运行 `npm run preview:interlock`。
+
+#### 准点下班！网页试玩包
+
+项目档案与策划案均可进入 `/demos/clock-out/`。Pages 从固定发行版取得 4.3.2 的单文件 HTML，构建时按 [standalone.ts](../src/lib/standalone.ts) 中的 SHA-256 校验，生成搜索索引后再复制到试玩目录。文件含游戏图像、字体及许可。更新游戏时同步更新发行标签、文件名和摘要。
+
+```powershell
+$clockOutDir = New-Item -ItemType Directory -Force .astro/clock-out-web
+$env:LEVI_CLOCK_OUT_DEMO = Join-Path $clockOutDir.FullName 'clock-out-4.3.2.html'
+if (-not (Test-Path -LiteralPath $env:LEVI_CLOCK_OUT_DEMO)) {
+  gh release download clock-out-web-4.3.2 --pattern clock-out-4.3.2.html --dir $clockOutDir.FullName
+  if ($LASTEXITCODE -ne 0) { throw 'Unable to download the Clock Out release' }
+}
+```
+
+#### 序间网页试玩包
 
 Pages 工作流从现有仓库的 `interlock-web-2026-12-07` 发行版下载 `interlock-web.tar.gz`，按 `scripts/interlock-web.sha256` 校验，再解包给 `npm run check` 与 `npm run build`。包内是游戏普通生产版的 HTML 和资源。本地 PowerShell 可用同一发行包验证。
 

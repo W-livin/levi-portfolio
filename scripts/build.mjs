@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadContent } from '../src/lib/content.ts';
-import { interlockDemoPath, standalonePaths, tidalDemo, tidalVideo } from '../src/lib/standalone.ts';
+import { clockOutDemo, interlockDemoPath, standalonePaths, tidalDemo, tidalVideo } from '../src/lib/standalone.ts';
 import { normalizeBase, withBase } from '../src/lib/urls.ts';
 
 const projectDir = fileURLToPath(new URL('../', import.meta.url));
@@ -65,7 +65,7 @@ const demoDirectory = env.LEVI_INTERLOCK_DEMO_DIR;
 const content = await loadContent({
   root: env.LEVI_S1_CONTENT ?? join(projectDir, 'content'),
   base,
-  standalonePaths: standalonePaths(demoDirectory),
+  standalonePaths: standalonePaths(env),
 });
 const demoLinked = content.pages.some((page) => page.kind === 'archive' && page.metadata.links?.some(
   ({ kind, url }) => kind === 'demo' && url === withBase(interlockDemoPath, base),
@@ -93,6 +93,7 @@ if (demoLinked) {
 }
 // Keep release assets out of Git, fixture builds and Pagefind. Only expose verified files.
 const releases = [
+  { asset: clockOutDemo, source: env.LEVI_CLOCK_OUT_DEMO, flag: 'LEVI_INCLUDE_CLOCK_OUT' },
   { asset: tidalDemo, source: env.LEVI_TIDAL_DEMO_ZIP, flag: 'LEVI_INCLUDE_TIDAL' },
   { asset: tidalVideo, source: env.LEVI_TIDAL_VIDEO, flag: 'LEVI_INCLUDE_TIDAL_VIDEO' },
 ];

@@ -45,6 +45,13 @@ jobs:
           (cd "$bundle_dir" && sha256sum -c "$GITHUB_WORKSPACE/scripts/interlock-web.sha256")
           tar -xzf "$bundle_dir/interlock-web.tar.gz" -C "$bundle_dir"
           echo "LEVI_INTERLOCK_DEMO_DIR=$bundle_dir" >> "$GITHUB_ENV"
+      - name: Prepare the Clock Out web demo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          demo_dir="$(mktemp -d)"
+          gh release download clock-out-web-4.3.2 --repo "$GITHUB_REPOSITORY" --pattern clock-out-4.3.2.html --dir "$demo_dir"
+          echo "LEVI_CLOCK_OUT_DEMO=$demo_dir/clock-out-4.3.2.html" >> "$GITHUB_ENV"
       - name: Prepare the Tidal Archive gameplay video
         env:
           GH_TOKEN: ${{ github.token }}

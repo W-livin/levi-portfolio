@@ -277,6 +277,17 @@ async function withFixtureBuilds(previewOnly) {
 if (process.argv[2] === '--production') {
   await verifyProductionHasNoFixtures(join(project, 'dist'));
   console.log('Normal dist excludes the verification content and media');
+  if (process.env.LEVI_CLOCK_OUT_DEMO) {
+    const { clockOutDemo } = await import('../src/lib/standalone.ts');
+    const { normalizeBase, withBase } = await import('../src/lib/urls.ts');
+    const base = normalizeBase(process.env.LEVI_SITE_BASE);
+    const html = await readFile(join(project, 'dist', clockOutDemo.project, 'index.html'), 'utf8');
+    assert.ok(html.includes(`href="${withBase(clockOutDemo.route, base)}"`), 'Missing Clock Out demo link');
+    assert.ok(html.includes(`href="${withBase(clockOutDemo.project + 'design-document/', base)}"`), 'Missing Clock Out design link');
+    const game = await readFile(join(project, 'dist', clockOutDemo.path));
+    assert.ok(game.equals(await readFile(process.env.LEVI_CLOCK_OUT_DEMO)), 'Clock Out demo differs from its release');
+    console.log('Clock Out project links and game file verified');
+  }
   if (process.env.LEVI_TIDAL_VIDEO) {
     const { tidalVideo } = await import('../src/lib/standalone.ts');
     const { normalizeBase, withBase } = await import('../src/lib/urls.ts');

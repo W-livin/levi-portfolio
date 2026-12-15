@@ -26,7 +26,11 @@ const output = join(scratch, 'site');
 try {
   for (const collection of ['projects', 'research', 'knowledge', 'about']) {
     const source = join(root, collection);
-    if (existsSync(source)) cpSync(source, join(content, collection), { recursive: true });
+    // The isolated preview has no release bundles for other playable projects.
+    if (existsSync(source)) cpSync(source, join(content, collection), {
+      recursive: true,
+      filter: (path) => path !== join(root, 'projects', 'clock-out'),
+    });
   }
   if (!hasPublicArchive) cpSync(draftArchive, join(content, 'projects', 'interlock'), { recursive: true });
 

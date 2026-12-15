@@ -1,5 +1,12 @@
 export const interlockDemoPath = '/demos/interlock/';
 
+export const clockOutDemo = {
+  project: '/projects/clock-out/',
+  route: '/demos/clock-out/',
+  path: '/demos/clock-out/index.html',
+  sha256: '0fc40b6f9e35ddaf16dec3d8f4048d51d8865aa9df55ac9c9097410a34baf21a',
+} as const;
+
 export const tidalVideo = {
   project: '/projects/tidal-archive/',
   path: '/videos/tidal-archive-fd44adf6.mp4',
@@ -19,6 +26,9 @@ export const tidalDemo = {
   sha256: '8b8a3ead09846418c2d348ed1b994ca31fbb74a70586ae4373b99635608e0da9',
 } as const;
 
-export function standalonePaths(demoDirectory: string | undefined): string[] {
-  return demoDirectory ? [interlockDemoPath] : [];
+export function standalonePaths(env: NodeJS.ProcessEnv): string[] {
+  const paths: string[] = [];
+  if (env.LEVI_INTERLOCK_DEMO_DIR) paths.push(interlockDemoPath);
+  if (env.LEVI_CLOCK_OUT_DEMO) paths.push(clockOutDemo.route);
+  return paths;
 }
